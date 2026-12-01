@@ -162,6 +162,12 @@ body {
     opacity: var(--s);
   }
 
+  /* Slides in from the left, for rows of a list. */
+  .slide-in {
+    translate: calc((1 - var(--p, 1)) * -2.5rem) 0;
+    opacity: var(--p, 1);
+  }
+
   /* Text unmasks from the bottom up; the negative bottom inset leaves room for descenders. */
   .wipe {
     clip-path: inset(0 0 calc((1 - var(--p, 1)) * 100% - 0.25em) 0);

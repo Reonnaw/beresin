@@ -46,7 +46,7 @@ async function SeriesList() {
 /** Laptop series in the catalog, read live so a new series shows up without a deploy. */
 export function SupportedSeriesSection() {
   return (
-    <section aria-labelledby="series-title" className="mx-auto w-full max-w-7xl px-5 py-16 sm:py-20">
+    <section aria-labelledby="series-title" className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-5 py-16 sm:py-20">
       <SectionHeading id="series-title" title="Laptop modular yang bisa kamu diagnosis di sini." />
       <LoadErrorBoundary message="Daftar seri laptop gagal dimuat.">
         <Suspense fallback={<LoadingText>Memuat seri…</LoadingText>}>

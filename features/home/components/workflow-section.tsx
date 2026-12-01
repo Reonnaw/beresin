@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 export function WorkflowSection() {
   return (
     <section aria-labelledby="workflow-title" className="border-y border-border bg-surface-muted">
-      <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:py-20">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-5 py-16 sm:py-20">
         <SectionHeading id="workflow-title" title="Dari bongkar model sampai laptop kembali normal." />
         <ol {...scrollMotion("enter", 0.6)} className="grid gap-px overflow-hidden rounded-md border border-border bg-border md:grid-cols-3">
           {WORKFLOW_STEPS.map((step, index) => (
