@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { motionStep } from "@/components/ui/motion";
+import { motionStep, scrollMotion } from "@/components/ui/motion";
 import { HeroLaptopShowcase } from "@/features/home/components/hero-laptop-showcase";
 import { HERO_CONTENT } from "@/features/home/data/home-content";
 import { cn } from "@/lib/cn";
@@ -34,10 +34,24 @@ function ConsoleAction({ action, step }: { action: Action; step: number }) {
   );
 }
 
+/** Each word sits in its own clipped slot and climbs into place on load; pb keeps descenders inside the clip. */
+function MaskedWords({ text }: { text: string }) {
+  return text.split(" ").map((word, index) => (
+    <span key={index}>
+      <span className="inline-block overflow-hidden pb-[0.12em] align-top">
+        <span className="intro-word" style={motionStep(index)}>
+          {word}
+        </span>
+      </span>{" "}
+    </span>
+  ));
+}
+
 /**
  * Headline row, then the 3D stage with nothing laid over it, then two action tiles docked
  * to the stage's bottom edge. Keeping copy off the canvas means part labels are never covered.
- * On load the headline, description and tiles rise in sequence.
+ * On load the headline words, description and tiles rise in sequence. Scrolling away lifts
+ * the copy off and lets the stage sink back.
  */
 export function HeroSection() {
   const { headline, description, actions } = HERO_CONTENT;
@@ -45,26 +59,27 @@ export function HeroSection() {
   // From lg the hero is exactly one screen tall, so the console is always visible above the fold.
   return (
     <section
+      {...scrollMotion("leave")}
       aria-labelledby="hero-title"
       className="flex flex-col border-b border-border lg:h-[calc(100svh-3.5rem)] lg:min-h-[40rem]"
     >
-      <div className="mx-auto grid w-full max-w-7xl gap-6 px-5 pt-10 pb-8 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end lg:gap-12">
-        <h1 id="hero-title" className="intro text-4xl font-bold text-balance sm:text-6xl lg:text-7xl">
-          {headline}
+      <div className="lift mx-auto grid w-full max-w-7xl gap-6 px-5 pt-10 pb-8 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end lg:gap-12">
+        <h1 id="hero-title" className="text-5xl leading-[0.95] font-extrabold text-balance sm:text-7xl lg:text-8xl">
+          <MaskedWords text={headline} />
         </h1>
-        <p className="intro text-base text-muted lg:pb-2" style={motionStep(1)}>
+        <p className="intro text-base text-muted lg:pb-2" style={motionStep(3)}>
           {description}
         </p>
       </div>
 
       {/* isolate keeps the floating part labels' huge z-index below the sticky header. */}
-      <div className="relative isolate h-[52svh] min-h-80 border-t border-border lg:h-auto lg:min-h-0 lg:flex-1">
+      <div className="recede relative isolate h-[52svh] overflow-hidden min-h-80 border-t border-border lg:h-auto lg:min-h-0 lg:flex-1">
         <HeroLaptopShowcase />
       </div>
 
       <div className="grid divide-y divide-border border-t border-border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
         {actions.map((action, index) => (
-          <ConsoleAction key={action.href} action={action} step={index + 2} />
+          <ConsoleAction key={action.href} action={action} step={index + 4} />
         ))}
       </div>
     </section>

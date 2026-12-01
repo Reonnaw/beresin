@@ -130,7 +130,20 @@ body {
   }
 }
 
+/* Words climb out of a clipped line, like type set into a slot. */
+@keyframes mask-up {
+  from {
+    translate: 0 110%;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .intro-word {
+    display: inline-block;
+    animation: mask-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
   .intro {
     animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: calc(var(--i, 0) * 120ms);
@@ -173,11 +186,18 @@ body {
     scale: calc(0.9 + var(--p, 1) * 0.1);
   }
 
-  /* data-scroll="leave": sinks back and dims as the page scrolls past it. */
+  /* data-scroll="leave": sinks back, rounds off and dims as the page scrolls past it. */
   .recede {
     transform-origin: 50% 0;
     scale: calc(1 - var(--p, 0) * 0.08);
+    border-radius: calc(var(--p, 0) * 2rem);
     opacity: calc(1 - var(--p, 0) * 0.5);
+  }
+
+  /* data-scroll="leave": floats up and fades faster than the page moves, a light parallax. */
+  .lift {
+    translate: 0 calc(var(--p, 0) * -4rem);
+    opacity: calc(1 - var(--p, 0) * 1.4);
   }
 
   /* data-scroll="cover": slides sideways with the page (--dir sets the way) and leans with scroll speed. */
