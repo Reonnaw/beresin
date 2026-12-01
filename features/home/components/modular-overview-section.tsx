@@ -20,12 +20,12 @@ export function ModularOverviewSection() {
             <li key={type} className="flex bg-surface">
               {/* The cell stays put and its content rises: a faded cell would show the border-colored grid behind it. */}
               <div className="reveal flex w-full flex-col gap-3 p-5" style={motionStep(index % 4)}>
-                <p className="flex justify-between gap-3 font-mono text-xs text-muted">
+                <p className="flex justify-between gap-3 text-xs text-muted tabular-nums">
                   <span className="text-accent-secondary">{part.skuPrefix}</span>
                   <span>M{String(index + 1).padStart(2, "0")}</span>
                 </p>
                 <h3 className="text-lg font-bold tracking-tight">{part.name}</h3>
-                <p className="font-mono text-xs">{part.spec}</p>
+                <p className="text-xs tabular-nums">{part.spec}</p>
                 <p className="text-sm text-muted">{part.failure}</p>
                 <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-2">
                   <Link href={`/spare-parts?module=${type}`} className={actionLinkStyles}>

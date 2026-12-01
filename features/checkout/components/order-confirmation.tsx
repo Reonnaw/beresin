@@ -25,7 +25,7 @@ export async function OrderConfirmation({
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Pesanan dibuat. Terima kasih!</h1>
         <p className="text-sm text-muted">
-          No. pesanan <span className="font-mono text-foreground">{formatShortId(order.id)}</span>{" "}
+          No. pesanan <span className="text-foreground tabular-nums">{formatShortId(order.id)}</span>{" "}
           · {formatDateTime(order.created_at)}
         </p>
       </div>
@@ -34,17 +34,17 @@ export async function OrderConfirmation({
           <li key={item.id} className="flex justify-between gap-3 py-2">
             <span>
               {item.spare_parts.name}{" "}
-              <span className="font-mono text-muted">
+              <span className="text-muted tabular-nums">
                 {item.spare_parts.sku} ×{item.quantity}
               </span>
             </span>
-            <span className="font-mono">{formatRupiah(item.unit_price * item.quantity)}</span>
+            <span className="tabular-nums">{formatRupiah(item.unit_price * item.quantity)}</span>
           </li>
         ))}
       </ul>
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
         <dt className="text-muted">Total</dt>
-        <dd className="font-mono font-semibold tabular-nums">{formatRupiah(order.total_amount)}</dd>
+        <dd className="font-semibold tabular-nums">{formatRupiah(order.total_amount)}</dd>
         <dt className="text-muted">Dikirim ke</dt>
         <dd className="whitespace-pre-line">{order.shipping_address}</dd>
       </dl>

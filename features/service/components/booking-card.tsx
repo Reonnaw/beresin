@@ -29,7 +29,7 @@ export function BookingCard({ booking, findings, highlighted }: BookingCardProps
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-0.5">
-          <p className="font-mono text-xs text-muted">Tiket #{formatShortId(booking.id)}</p>
+          <p className="text-xs text-muted tabular-nums">Tiket #{formatShortId(booking.id)}</p>
           <h2 className="font-bold tracking-tight">{booking.laptop_models.name}</h2>
         </div>
         <Badge tone={STATUS_TONES[booking.status]}>{BOOKING_STATUS_LABELS[booking.status]}</Badge>
@@ -41,7 +41,7 @@ export function BookingCard({ booking, findings, highlighted }: BookingCardProps
         <dt className="text-muted">Metode</dt>
         <dd>{SERVICE_TYPE_LABELS[booking.service_type]}</dd>
         <dt className="text-muted">Jadwal</dt>
-        <dd className="font-mono">{formatDateTime(booking.scheduled_at)} WIB</dd>
+        <dd className="tabular-nums">{formatDateTime(booking.scheduled_at)} WIB</dd>
         {booking.address && (
           <>
             <dt className="text-muted">Alamat</dt>
@@ -49,7 +49,7 @@ export function BookingCard({ booking, findings, highlighted }: BookingCardProps
           </>
         )}
         <dt className="text-muted">Estimasi biaya</dt>
-        <dd className="font-mono">
+        <dd className="tabular-nums">
           {booking.estimated_cost === null ? "Menunggu pemeriksaan" : `≤ ${formatRupiah(booking.estimated_cost)}`}
         </dd>
         <dt className="text-muted">Kerusakan</dt>
@@ -60,7 +60,7 @@ export function BookingCard({ booking, findings, highlighted }: BookingCardProps
             <ul className="flex flex-col gap-0.5">
               {findings.map((issue) => (
                 <li key={issue.id}>
-                  <span className="font-mono text-xs text-danger">{MODULE_LABELS[issue.module_type]}</span>{" "}
+                  <span className="text-xs text-danger tabular-nums">{MODULE_LABELS[issue.module_type]}</span>{" "}
                   {issue.title}
                 </li>
               ))}

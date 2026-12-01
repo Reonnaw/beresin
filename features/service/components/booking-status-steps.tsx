@@ -4,7 +4,7 @@ import type { BookingStatus } from "@/types/domain";
 
 export function BookingStatusSteps({ status }: { status: BookingStatus }) {
   if (status === "cancelled") {
-    return <p className="font-mono text-sm text-danger">{BOOKING_STATUS_LABELS.cancelled}</p>;
+    return <p className="text-sm text-danger tabular-nums">{BOOKING_STATUS_LABELS.cancelled}</p>;
   }
 
   const current = BOOKING_STATUS_FLOW.indexOf(status);

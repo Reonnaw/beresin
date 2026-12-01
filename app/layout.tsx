@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -21,11 +21,6 @@ const bricolageGrotesque = Bricolage_Grotesque({
   axes: ["opsz"],
 });
 
-const jetBrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
   title: {
     default: "Beresin",
@@ -42,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       data-theme="light"
       suppressHydrationWarning
-      className={`${instrumentSans.variable} ${bricolageGrotesque.variable} ${jetBrainsMono.variable} font-sans h-full antialiased`}
+      className={`${instrumentSans.variable} ${bricolageGrotesque.variable} font-sans h-full antialiased`}
     >
       <head>
         <ThemeScript />

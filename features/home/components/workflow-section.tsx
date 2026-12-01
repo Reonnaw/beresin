@@ -16,7 +16,7 @@ export function WorkflowSection() {
           {WORKFLOW_STEPS.map((step, index) => (
             <li key={step.code} className="relative flex bg-surface">
               <div className="reveal flex w-full flex-col gap-3 p-5 sm:p-6" style={motionStep(index)}>
-                <p className="flex items-center gap-2 font-mono text-xs tracking-wide text-accent-secondary">
+                <p className="flex items-center gap-2 text-xs tracking-wide text-accent-secondary tabular-nums">
                   <span aria-hidden className="size-2 bg-accent" />
                   {step.code}
                 </p>
@@ -27,7 +27,7 @@ export function WorkflowSection() {
                 </Link>
               </div>
               {index < WORKFLOW_STEPS.length - 1 && (
-                <span aria-hidden className="absolute top-5 right-5 hidden font-mono text-muted md:block">
+                <span aria-hidden className="absolute top-5 right-5 hidden text-muted md:block tabular-nums">
                   →
                 </span>
               )}

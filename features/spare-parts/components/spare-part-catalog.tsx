@@ -22,7 +22,7 @@ export async function SparePartCatalog({
   return (
     <>
       <CatalogFilters models={models} active={{ module: moduleType, model: model?.slug }} />
-      <p className="font-mono text-xs text-muted tabular-nums" aria-live="polite">
+      <p className="text-xs text-muted tabular-nums" aria-live="polite">
         {parts.length} spare part
       </p>
       {parts.length === 0 ? (

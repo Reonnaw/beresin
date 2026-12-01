@@ -51,7 +51,7 @@ export function ModuleList() {
                   {MODULE_LABELS[type]}
                   {findings.some((f) => f.moduleType === type) && <Badge tone="danger">Rusak</Badge>}
                 </span>
-                <span className="font-mono text-xs text-muted">{type}</span>
+                <span className="text-xs text-muted tabular-nums">{type}</span>
               </button>
             </li>
           );

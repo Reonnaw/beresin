@@ -29,7 +29,7 @@ export function AddToCartButton({ product, className }: { product: CartProduct; 
       >
         {soldOut ? "Stok habis" : maxed ? "Maksimal stok" : "Tambah ke keranjang"}
       </Button>
-      <p className="min-h-4 font-mono text-xs text-muted" aria-live="polite">
+      <p className="min-h-4 text-xs text-muted tabular-nums" aria-live="polite">
         {added && inCart > 0 ? `${inCart} di keranjang` : ""}
       </p>
     </div>

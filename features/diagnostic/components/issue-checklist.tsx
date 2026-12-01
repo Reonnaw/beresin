@@ -53,7 +53,7 @@ export function IssueChecklist({ issues }: { issues: DiagnosticIssue[] }) {
                     </Badge>
                   </span>
                   <span className="text-xs text-muted">{issue.symptoms.join(" · ")}</span>
-                  <span className="flex justify-between font-mono text-xs">
+                  <span className="flex justify-between text-xs tabular-nums">
                     <span>
                       {formatCostRange(issue.estimated_cost_min, issue.estimated_cost_max)}
                     </span>

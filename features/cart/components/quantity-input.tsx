@@ -33,7 +33,7 @@ export function QuantityInput({ label, value, max, onChange }: QuantityInputProp
           if (next >= 1) onChange(next);
         }}
         aria-label="Jumlah"
-        className="w-12 bg-transparent text-center font-mono text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+        className="w-12 bg-transparent text-center text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none tabular-nums"
       />
       <Button
         variant="ghost"

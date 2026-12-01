@@ -51,7 +51,7 @@ export function CartView() {
               >
                 {item.name}
               </Link>
-              <span className="font-mono text-xs text-muted">
+              <span className="text-xs text-muted tabular-nums">
                 {item.sku} · {formatRupiah(item.price)}
               </span>
             </div>
@@ -61,7 +61,7 @@ export function CartView() {
               max={item.stock}
               onChange={(quantity) => setQuantity(item.sparePartId, quantity)}
             />
-            <span className="w-32 text-right font-mono font-semibold tabular-nums">
+            <span className="w-32 text-right font-semibold tabular-nums">
               {formatRupiah(item.price * item.quantity)}
             </span>
             <Button
@@ -80,9 +80,9 @@ export function CartView() {
         <h2 className="font-bold tracking-tight">Ringkasan</h2>
         <dl className="grid grid-cols-[1fr_auto] gap-y-2 text-sm">
           <dt className="text-muted">Jumlah barang</dt>
-          <dd className="font-mono">{count}</dd>
+          <dd className="tabular-nums">{count}</dd>
           <dt className="text-muted">Subtotal</dt>
-          <dd className="font-mono text-base font-semibold tabular-nums">{formatRupiah(subtotal)}</dd>
+          <dd className="text-base font-semibold tabular-nums">{formatRupiah(subtotal)}</dd>
         </dl>
         <p className="text-xs text-muted">
           Harga dan stok dicek ulang saat checkout.

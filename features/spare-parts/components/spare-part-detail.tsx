@@ -29,11 +29,11 @@ export async function SparePartDetail({ params }: { params: Promise<{ sku: strin
 
         <dl className="grid max-w-lg grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-t border-border pt-4 text-sm">
           <dt className="text-muted">Modul</dt>
-          <dd className="font-mono">{part.module_type}</dd>
+          <dd>{MODULE_LABELS[part.module_type]}</dd>
           <dt className="text-muted">Kompatibel</dt>
           <dd>{part.laptop_models?.name ?? "Semua seri (universal)"}</dd>
           <dt className="text-muted">Stok</dt>
-          <dd className="font-mono">{part.stock} unit</dd>
+          <dd className="tabular-nums">{part.stock} unit</dd>
         </dl>
 
         {fixes.length > 0 && (
@@ -50,10 +50,10 @@ export async function SparePartDetail({ params }: { params: Promise<{ sku: strin
 
       <Card className="flex h-fit flex-col gap-4 p-5">
         <div className="flex items-center justify-between">
-          <span className="font-mono text-xs tracking-wide text-muted uppercase">Harga</span>
+          <span className="text-xs font-medium text-muted">Harga</span>
           <StockBadge stock={part.stock} />
         </div>
-        <p className="font-mono text-2xl font-semibold tabular-nums">{formatRupiah(part.price)}</p>
+        <p className="text-2xl font-semibold tabular-nums">{formatRupiah(part.price)}</p>
         <AddToCartButton product={toCartProduct(part)} />
       </Card>
     </div>

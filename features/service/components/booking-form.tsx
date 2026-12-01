@@ -82,7 +82,7 @@ export function BookingForm({ models, issues, defaultModelId }: BookingFormProps
             type="datetime-local"
             required
             aria-describedby="scheduledAt-message"
-            className={cn(inputStyles, "font-mono")}
+            className={cn(inputStyles, "tabular-nums")}
           />
         </Field>
 
@@ -121,16 +121,16 @@ export function BookingForm({ models, issues, defaultModelId }: BookingFormProps
             <ul className="flex flex-col gap-1.5 text-sm">
               {estimate.issues.map((issue) => (
                 <li key={issue.id}>
-                  <span className="font-mono text-xs text-danger">{MODULE_LABELS[issue.module_type]}</span>{" "}
+                  <span className="text-xs text-danger tabular-nums">{MODULE_LABELS[issue.module_type]}</span>{" "}
                   {issue.title}
                 </li>
               ))}
             </ul>
             <dl className="grid grid-cols-[1fr_auto] gap-y-1 border-t border-border pt-3 text-sm">
               <dt className="text-muted">Estimasi biaya</dt>
-              <dd className="font-mono font-semibold">{formatCostRange(estimate.costMin, estimate.costMax)}</dd>
+              <dd className="font-semibold tabular-nums">{formatCostRange(estimate.costMin, estimate.costMax)}</dd>
               <dt className="text-muted">Estimasi waktu</dt>
-              <dd className="font-mono">{formatDuration(estimate.durationMinutes)}</dd>
+              <dd className="tabular-nums">{formatDuration(estimate.durationMinutes)}</dd>
             </dl>
           </>
         )}

@@ -23,7 +23,7 @@ export function DiagnosisSummary({ issues }: { issues: DiagnosticIssue[] }) {
     <Card className="flex flex-col gap-3 p-4">
       <div className="flex items-baseline justify-between">
         <h2 className="text-sm font-semibold">Hasil diagnosis</h2>
-        <span className="font-mono text-xs text-muted">{estimate.issues.length} temuan</span>
+        <span className="text-xs text-muted tabular-nums">{estimate.issues.length} temuan</span>
       </div>
 
       {estimate.issues.length === 0 ? (
@@ -34,7 +34,7 @@ export function DiagnosisSummary({ issues }: { issues: DiagnosticIssue[] }) {
             {estimate.issues.map((issue) => (
               <li key={issue.id} className="flex items-center justify-between gap-2 py-1.5">
                 <span>
-                  <span className="font-mono text-xs text-danger">
+                  <span className="text-xs text-danger tabular-nums">
                     {MODULE_LABELS[issue.module_type]}
                   </span>{" "}
                   {issue.title}
@@ -61,11 +61,11 @@ export function DiagnosisSummary({ issues }: { issues: DiagnosticIssue[] }) {
           </ul>
           <dl className="grid grid-cols-[1fr_auto] gap-y-1 border-t border-border pt-3 text-sm">
             <dt className="text-muted">Estimasi biaya</dt>
-            <dd className="font-mono font-semibold">
+            <dd className="font-semibold tabular-nums">
               {formatCostRange(estimate.costMin, estimate.costMax)}
             </dd>
             <dt className="text-muted">Estimasi waktu</dt>
-            <dd className="font-mono">{formatDuration(estimate.durationMinutes)}</dd>
+            <dd className="tabular-nums">{formatDuration(estimate.durationMinutes)}</dd>
           </dl>
           <div className="flex gap-2">
             <Link href="/service/book" className={buttonStyles({ className: "flex-1" })}>

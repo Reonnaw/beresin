@@ -24,7 +24,7 @@ export default function Error({
       <p className="text-muted">
         Halaman ini gagal dimuat. Coba lagi, atau kembali beberapa saat lagi.
       </p>
-      {digest && <p className="font-mono text-sm text-muted">Kode: {digest}</p>}
+      {digest && <p className="text-sm text-muted tabular-nums">Kode: {digest}</p>}
       <Button onClick={retry}>Coba lagi</Button>
     </main>
   );

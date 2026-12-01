@@ -18,7 +18,7 @@ export function PartDetailCard({ type, onClose }: { type: FloatingModule; onClos
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <p className="font-mono text-xs text-accent-secondary">{part.skuPrefix}</p>
+          <p className="text-xs text-accent-secondary tabular-nums">{part.skuPrefix}</p>
           <h2 id="part-detail-title" className="text-lg font-bold tracking-tight">
             {part.name}
           </h2>
@@ -33,9 +33,9 @@ export function PartDetailCard({ type, onClose }: { type: FloatingModule; onClos
         </button>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-        <dt className="font-mono text-xs leading-5 text-muted">SPEK</dt>
+        <dt className="text-xs leading-5 text-muted">Spek</dt>
         <dd>{part.spec}</dd>
-        <dt className="font-mono text-xs leading-5 text-muted">GEJALA</dt>
+        <dt className="text-xs leading-5 text-muted">Gejala</dt>
         <dd>{part.failure}</dd>
       </dl>
       <div className="flex flex-wrap gap-2">

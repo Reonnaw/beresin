@@ -100,7 +100,6 @@
   --text-2xs--line-height: 1rem;
   --font-sans: var(--font-instrument-sans);
   --font-display: var(--font-bricolage-grotesque);
-  --font-mono: var(--font-jetbrains-mono);
 }
 
 body {

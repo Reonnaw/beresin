@@ -38,7 +38,7 @@ export function CatalogFilters({ models, active }: { models: LaptopModel[]; acti
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Seri laptop">
-        <span className="w-14 font-mono text-xs uppercase text-muted">Seri</span>
+        <span className="w-14 text-xs font-medium text-muted">Seri</span>
         <FilterChip href={catalogHref({ ...active, model: undefined })} active={!active.model}>
           Semua seri
         </FilterChip>
@@ -53,7 +53,7 @@ export function CatalogFilters({ models, active }: { models: LaptopModel[]; acti
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Modul">
-        <span className="w-14 font-mono text-xs uppercase text-muted">Modul</span>
+        <span className="w-14 text-xs font-medium text-muted">Modul</span>
         <FilterChip href={catalogHref({ ...active, module: undefined })} active={!active.module}>
           Semua
         </FilterChip>

@@ -22,7 +22,7 @@ async function SeriesList() {
       {models.map((model, index) => (
         <li key={model.id} className="reveal flex" style={motionStep(index)}>
           <Card className="flex w-full flex-col gap-3 p-5">
-            <p className="flex justify-between gap-3 font-mono text-xs text-muted">
+            <p className="flex justify-between gap-3 text-xs text-muted tabular-nums">
               <span>{model.slug}</span>
               <span>
                 {model.brand}

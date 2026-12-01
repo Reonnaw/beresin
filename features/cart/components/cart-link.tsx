@@ -14,7 +14,7 @@ export function CartLink() {
   return (
     <Link href="/cart" className={buttonStyles({ variant: "secondary", size: "sm" })}>
       Keranjang
-      <span className="font-mono tabular-nums" aria-label={`${count} barang`}>
+      <span className="tabular-nums" aria-label={`${count} barang`}>
         {hydrated ? count : "–"}
       </span>
     </Link>

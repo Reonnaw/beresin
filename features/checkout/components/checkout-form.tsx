@@ -63,15 +63,15 @@ export function CheckoutForm() {
           {items.map((item) => (
             <li key={item.sparePartId} className="flex justify-between gap-3">
               <span>
-                {item.name} <span className="font-mono text-muted">×{item.quantity}</span>
+                {item.name} <span className="text-muted tabular-nums">×{item.quantity}</span>
               </span>
-              <span className="font-mono">{formatRupiah(item.price * item.quantity)}</span>
+              <span className="tabular-nums">{formatRupiah(item.price * item.quantity)}</span>
             </li>
           ))}
         </ul>
         <div className="flex justify-between border-t border-border pt-3">
           <span className="text-sm text-muted">Total</span>
-          <span className="font-mono text-lg font-semibold tabular-nums">{formatRupiah(subtotal)}</span>
+          <span className="text-lg font-semibold tabular-nums">{formatRupiah(subtotal)}</span>
         </div>
         <p className="text-sm text-danger" aria-live="polite">
           {state.error}

@@ -27,7 +27,7 @@ function ConsoleAction({ action, step }: { action: Action; step: number }) {
       )}
     >
       <span className="font-display text-lg font-bold tracking-tight sm:text-2xl">{action.label}</span>
-      <span aria-hidden className="font-mono text-2xl transition-transform motion-safe:group-hover:translate-x-2">
+      <span aria-hidden className="text-2xl transition-transform motion-safe:group-hover:translate-x-2 tabular-nums">
         →
       </span>
     </Link>
