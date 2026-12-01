@@ -77,7 +77,6 @@ export const HOME_MODULES = {
 } as const satisfies Record<ModuleType, HomeModule>;
 
 type WorkflowStep = {
-  code: string;
   title: string;
   description: string;
   link: { label: string; href: string };
@@ -85,21 +84,18 @@ type WorkflowStep = {
 
 export const WORKFLOW_STEPS = [
   {
-    code: "01 / INSPECT 3D",
     title: "Bongkar modelnya",
     description:
       "Putar laptop, geser explode view, dan klik modul untuk melihat letaknya di dalam chassis.",
     link: { label: "Buka workbench", href: "/workbench" },
   },
   {
-    code: "02 / DIAGNOSE",
     title: "Centang gejalanya",
     description:
       "Pilih gejala per modul. Rentang biaya dan lama pengerjaan langsung dihitung dari daftar kerusakan.",
     link: { label: "Mulai diagnosis", href: "/workbench" },
   },
   {
-    code: "03 / PART ATAU SERVIS",
     title: "Ganti sendiri atau serahkan",
     description:
       "Pesan spare part yang kompatibel, atau kirim hasil diagnosis ke teknisi lewat booking servis.",

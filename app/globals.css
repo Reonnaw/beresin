@@ -212,3 +212,12 @@ body {
     transform: skewX(clamp(-8deg, var(--v, 0) * -0.25deg, 8deg));
   }
 }
+
+/* Steps of a pinned section, from lg where it pins: each takes its own third of the progress. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+  .flow-step {
+    --s: clamp(0, (var(--p, 1) - var(--i, 0) * 0.3) * 3.3, 1);
+    translate: 0 calc((1 - var(--s)) * 3rem);
+    opacity: calc(0.15 + var(--s) * 0.85);
+  }
+}
