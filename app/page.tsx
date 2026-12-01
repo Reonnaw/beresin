@@ -1,3 +1,4 @@
+import { ClosingSection } from "@/features/home/components/closing-section";
 import { HeroSection } from "@/features/home/components/hero-section";
 import { ModuleTicker } from "@/features/home/components/module-ticker";
 import { ModularOverviewSection } from "@/features/home/components/modular-overview-section";
@@ -12,6 +13,7 @@ export default function HomePage() {
       <ModularOverviewSection />
       <WorkflowSection />
       <SupportedSeriesSection />
+      <ClosingSection />
     </main>
   );
 }

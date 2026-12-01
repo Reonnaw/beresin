@@ -21,18 +21,15 @@ async function SeriesList() {
     <ul {...scrollMotion()} className="grid gap-4 md:grid-cols-2">
       {models.map((model, index) => (
         <li key={model.id} className="stagger flex" style={motionStep(index)}>
-          <Card className="flex w-full flex-col gap-3 p-5">
-            <p className="flex justify-between gap-3 text-xs text-muted tabular-nums">
-              <span>{model.slug}</span>
-              <span>
-                {model.brand}
-                {model.release_year && ` · ${model.release_year}`}
-              </span>
+          <Card className="flex w-full flex-col gap-2 p-6 transition-colors hover:border-accent-secondary sm:p-8">
+            <h3 className="text-2xl font-bold sm:text-3xl">{model.name}</h3>
+            <p className="text-sm text-muted tabular-nums">
+              {model.brand}
+              {model.release_year && ` · ${model.release_year}`}
             </p>
-            <h3 className="text-xl font-bold tracking-tight">{model.name}</h3>
             <Link
               href={`/spare-parts?model=${model.slug}`}
-              className={cn(actionLinkStyles, "mt-auto self-start")}
+              className={cn(actionLinkStyles, "mt-auto self-start pt-4")}
             >
               Spare part untuk seri ini
             </Link>

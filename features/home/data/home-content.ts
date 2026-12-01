@@ -16,6 +16,11 @@ export const HERO_CONTENT = {
   ],
 } as const;
 
+export const CLOSING_CONTENT = {
+  headline: "Ada yang rusak? Bongkar dulu di layar, baru di meja servis.",
+  description: "Diagnosis di workbench tidak butuh akun. Masuk baru diperlukan saat kamu checkout part atau booking teknisi.",
+} as const;
+
 type HomeModule = {
   name: string;
   /** Shared prefix of this module's SKUs in the catalog. */
