@@ -9,13 +9,18 @@ import { CartLink } from "@/features/cart/components/cart-link";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface/85 backdrop-blur-md">
-      <div className="flex h-14 w-full items-center gap-6 px-5">
-        <BrandLink />
-        <Suspense fallback={<NavLinks pathname={null} />}>
-          <MainNav />
-        </Suspense>
-        <div className="ml-auto flex items-center gap-2">
-          {/* Phones need the row for nav and cart; the footer carries the switcher there. */}
+      <div className="flex w-full flex-wrap items-center gap-x-6 px-5">
+        <div className="flex h-14 items-center">
+          <BrandLink />
+        </div>
+        {/* Phones get the nav as its own full-width row, so links never squeeze between brand and cart. */}
+        <div className="order-last -mx-5 w-[calc(100%+2.5rem)] min-w-0 border-t border-border px-2 md:order-none md:mx-0 md:w-auto md:border-0 md:px-0">
+          <Suspense fallback={<NavLinks pathname={null} />}>
+            <MainNav />
+          </Suspense>
+        </div>
+        <div className="ml-auto flex h-14 items-center gap-2">
+          {/* Phones need the row for cart and account; the footer carries the switcher there. */}
           <div className="hidden md:block">
             <ThemeSwitcher />
           </div>

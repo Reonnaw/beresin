@@ -64,7 +64,7 @@ export function HeroSection() {
       className="flex flex-col border-b border-border lg:h-[calc(100svh-3.5rem)] lg:min-h-[40rem]"
     >
       <div className="lift mx-auto grid w-full max-w-7xl gap-6 px-5 pt-10 pb-8 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end lg:gap-12">
-        <h1 id="hero-title" className="text-5xl leading-[0.95] font-extrabold text-balance sm:text-7xl lg:text-8xl">
+        <h1 id="hero-title" className="text-5xl leading-[0.95] font-extrabold text-balance sm:text-7xl xl:text-8xl">
           <MaskedWords text={headline} />
         </h1>
         <p className="intro text-base text-muted lg:pb-2" style={motionStep(3)}>
