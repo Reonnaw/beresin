@@ -77,6 +77,21 @@ Light dan dark mode memakai CSS custom properties di `app/globals.css`, dipilih 
 - Token mengikuti nama spesifikasi (`--bg-canvas`, `--text-primary`, `--accent-primary`, `--status-fault`, ...). Kelas Tailwind (`bg-surface`, `text-muted`, `text-danger`) memetakan ke token tersebut.
 - Warna aksen dan status dipakai apa adanya untuk isian, ring, dan aksen 3D. Teks memakai varian `-ink` yang lolos kontras 4.5:1; `components/theme/contrast.test.mjs` menjaga hal ini.
 - Kanvas 3D membaca token `--scene-*` lewat `useScenePalette`, sehingga grid, pedestal, cahaya, dan material ikut berganti tema. Warna fisik part (PCB, emas, tembaga) tetap.
+- Huruf: Instrument Sans untuk teks, Bricolage Grotesque untuk judul (`h1`-`h3` dan kelas `font-display`). Angka memakai `tabular-nums`, tanpa font mono.
+
+## Animasi scroll
+
+`components/ui/scroll-progress.tsx` menulis progres scroll `--p` (0 sampai 1) ke setiap elemen yang memakai `scrollMotion()`, dan kecepatan scroll `--v` ke `<html>`. Kelas di `app/globals.css` membaca nilai itu:
+
+| Kelas | Efek |
+| --- | --- |
+| `rise`, `slide-in`, `wipe`, `unveil` | Masuk dari bawah, dari kiri, atau terbuka seperti tirai |
+| `stagger`, `flow-step` | Anak elemen datang bergiliran sesuai `motionStep(i)` |
+| `draw`, `approach` | Garis tergambar melintang, panel maju mendekat |
+| `recede`, `lift` | Mode `leave`: hero mengecil dan teks naik saat discroll lewat |
+| `ticker` | Mode `cover`: baris bergeser dan miring mengikuti kecepatan scroll |
+
+Mode `pin` dipakai untuk section tinggi dengan isi `sticky`. Tanpa JavaScript atau dengan `prefers-reduced-motion`, semua elemen tampil di posisi akhir.
 
 ## Konvensi
 

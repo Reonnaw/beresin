@@ -43,7 +43,7 @@ export function ModuleList() {
                 aria-pressed={selected}
                 onClick={() => selectModule(selected ? null : type)}
                 className={cn(
-                  "flex flex-1 items-baseline justify-between text-left text-sm disabled:text-muted",
+                  "flex flex-1 items-baseline text-left text-sm disabled:text-muted",
                   focusRing,
                 )}
               >
@@ -51,7 +51,6 @@ export function ModuleList() {
                   {MODULE_LABELS[type]}
                   {findings.some((f) => f.moduleType === type) && <Badge tone="danger">Rusak</Badge>}
                 </span>
-                <span className="text-xs text-muted tabular-nums">{type}</span>
               </button>
             </li>
           );
