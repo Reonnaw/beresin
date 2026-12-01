@@ -26,6 +26,7 @@ export function ScrollProgress() {
     const tick = () => {
       frame = 0;
       const viewport = window.innerHeight;
+      const atPageEnd = window.scrollY + viewport >= document.documentElement.scrollHeight - 2;
       velocity += (window.scrollY - lastY - velocity) * 0.2;
       lastY = window.scrollY;
       if (Math.abs(velocity) < 0.05) velocity = 0;
@@ -40,6 +41,7 @@ export function ScrollProgress() {
           rect.height,
           viewport,
           Number(el.dataset.span) || undefined,
+          atPageEnd,
         );
         const previous = eased.get(el);
         // New elements jump straight to their position: nothing should animate in on page load.
