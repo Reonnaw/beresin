@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { EmptyState } from "@/components/ui/empty-state";
+import { scrollMotion } from "@/components/ui/motion";
 import { actionLinkStyles } from "@/components/ui/text-link";
 import { CatalogFilters } from "@/features/spare-parts/components/catalog-filters";
 import { SparePartCard } from "@/features/spare-parts/components/spare-part-card";
@@ -38,7 +39,7 @@ export async function SparePartCatalog({
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {parts.map((part) => (
-            <li key={part.id} className="flex">
+            <li key={part.id} {...scrollMotion("enter", 0.3)} className="rise flex">
               <SparePartCard part={part} />
             </li>
           ))}

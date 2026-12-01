@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { scrollMotion } from "@/components/ui/motion";
 import { requireUser } from "@/features/auth/services/auth-service";
 import { getDiagnosticIssues } from "@/features/diagnostic/services/diagnostic-service";
 import { BookingCard } from "@/features/service/components/booking-card";
@@ -47,7 +48,7 @@ export async function BookingList({
       )}
       <ul className="flex flex-col gap-4">
         {bookings.map((booking) => (
-          <li key={booking.id}>
+          <li key={booking.id} {...scrollMotion("enter", 0.3)} className="rise">
             <BookingCard
               booking={booking}
               highlighted={booking.id === justBooked}
