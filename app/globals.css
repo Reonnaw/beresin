@@ -118,9 +118,10 @@ body {
 }
 
 /*
- * Motion. Page load plays a short intro; below the fold, elements rise into place as they
- * scroll into view, tied to scroll position (scroll-driven animations) rather than timers.
- * Reduced-motion users and browsers without view timelines see everything in place.
+ * Motion. Page load plays a short intro; everything else is tied to scroll position.
+ * <ScrollProgress> writes --p (0 before, 1 in place) on [data-scroll] elements and the
+ * scroll speed --v on <html>. Each class below reads them, falling back to the finished
+ * state, so without JavaScript or with reduced motion every element simply sits in place.
  */
 @keyframes rise {
   from {
@@ -129,35 +130,59 @@ body {
   }
 }
 
-/* Headings unmask from the bottom up; the negative bottom inset leaves room for descenders. */
-@keyframes wipe-up {
-  from {
-    opacity: 0;
-    translate: 0 1rem;
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(0 0 -0.25em 0);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .intro {
     animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--motion-step, 0) * 120ms);
+    animation-delay: calc(var(--i, 0) * 120ms);
   }
 
-  @supports (animation-timeline: view()) {
-    .reveal,
-    .reveal-wipe {
-      animation: rise cubic-bezier(0.2, 0.7, 0.2, 1) both;
-      animation-timeline: view();
-      /* Each --motion-step starts a little later, so grid items arrive in sequence. */
-      animation-range: entry calc(var(--motion-step, 0) * 6%) cover calc(28% + var(--motion-step, 0) * 6%);
-    }
+  /* Rises and fades in with its own progress. */
+  .rise {
+    translate: 0 calc((1 - var(--p, 1)) * 3rem);
+    opacity: var(--p, 1);
+  }
 
-    .reveal-wipe {
-      animation-name: wipe-up;
-    }
+  /* Child of a [data-scroll] parent: --i staggers it, so a list arrives item by item. */
+  .stagger {
+    --s: clamp(0, (var(--p, 1) - var(--i, 0) * 0.12) * 2.5, 1);
+    translate: 0 calc((1 - var(--s)) * 2.5rem);
+    opacity: var(--s);
+  }
+
+  /* Text unmasks from the bottom up; the negative bottom inset leaves room for descenders. */
+  .wipe {
+    clip-path: inset(0 0 calc((1 - var(--p, 1)) * 100% - 0.25em) 0);
+    translate: 0 calc((1 - var(--p, 1)) * 1rem);
+  }
+
+  /* Reveals left to right, like a panel sliding out of its slot. */
+  .unveil {
+    clip-path: inset(0 calc((1 - var(--p, 1)) * 100%) 0 0);
+  }
+
+  /* Rules and progress bars draw themselves across. */
+  .draw {
+    transform-origin: left;
+    scale: var(--p, 1) 1;
+  }
+
+  /* Comes forward from slightly smaller and lower, for closing panels. */
+  .approach {
+    transform-origin: 50% 100%;
+    translate: 0 calc((1 - var(--p, 1)) * 5rem);
+    scale: calc(0.9 + var(--p, 1) * 0.1);
+  }
+
+  /* data-scroll="leave": sinks back and dims as the page scrolls past it. */
+  .recede {
+    transform-origin: 50% 0;
+    scale: calc(1 - var(--p, 0) * 0.08);
+    opacity: calc(1 - var(--p, 0) * 0.5);
+  }
+
+  /* data-scroll="cover": slides sideways with the page (--dir sets the way) and leans with scroll speed. */
+  .ticker {
+    translate: calc((var(--p, 0.5) - 0.5) * var(--dir, 1) * 40% - 10%) 0;
+    transform: skewX(clamp(-8deg, var(--v, 0) * -0.25deg, 8deg));
   }
 }

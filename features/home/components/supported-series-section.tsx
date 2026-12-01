@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { Card } from "@/components/ui/card";
 import { LoadingText } from "@/components/ui/loading-text";
-import { motionStep } from "@/components/ui/motion";
+import { motionStep, scrollMotion } from "@/components/ui/motion";
 import { actionLinkStyles } from "@/components/ui/text-link";
 import { LoadErrorBoundary } from "@/features/home/components/load-error-boundary";
 import { SectionHeading } from "@/features/home/components/section-heading";
@@ -18,9 +18,9 @@ async function SeriesList() {
   }
 
   return (
-    <ul className="grid gap-4 md:grid-cols-2">
+    <ul {...scrollMotion()} className="grid gap-4 md:grid-cols-2">
       {models.map((model, index) => (
-        <li key={model.id} className="reveal flex" style={motionStep(index)}>
+        <li key={model.id} className="stagger flex" style={motionStep(index)}>
           <Card className="flex w-full flex-col gap-3 p-5">
             <p className="flex justify-between gap-3 text-xs text-muted tabular-nums">
               <span>{model.slug}</span>

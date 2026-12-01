@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { StoreHydration } from "@/components/store-hydration";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ThemeScript } from "@/components/theme/theme-script";
+import { ScrollProgress } from "@/components/ui/scroll-progress";
 
 import "./globals.css";
 
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SiteFooter />
         </ThemeProvider>
         <StoreHydration />
+        <ScrollProgress />
       </body>
     </html>
   );

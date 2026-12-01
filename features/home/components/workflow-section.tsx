@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { motionStep } from "@/components/ui/motion";
+import { motionStep, scrollMotion } from "@/components/ui/motion";
 import { actionLinkStyles } from "@/components/ui/text-link";
 import { SectionHeading } from "@/features/home/components/section-heading";
 import { WORKFLOW_STEPS } from "@/features/home/data/home-content";
@@ -12,10 +12,10 @@ export function WorkflowSection() {
     <section aria-labelledby="workflow-title" className="border-y border-border bg-surface-muted">
       <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:py-20">
         <SectionHeading id="workflow-title" title="Dari bongkar model sampai laptop kembali normal." />
-        <ol className="grid gap-px overflow-hidden rounded-md border border-border bg-border md:grid-cols-3">
+        <ol {...scrollMotion("enter", 0.6)} className="grid gap-px overflow-hidden rounded-md border border-border bg-border md:grid-cols-3">
           {WORKFLOW_STEPS.map((step, index) => (
             <li key={step.code} className="relative flex bg-surface">
-              <div className="reveal flex w-full flex-col gap-3 p-5 sm:p-6" style={motionStep(index)}>
+              <div className="stagger flex w-full flex-col gap-3 p-5 sm:p-6" style={motionStep(index)}>
                 <p className="flex items-center gap-2 text-xs tracking-wide text-accent-secondary tabular-nums">
                   <span aria-hidden className="size-2 bg-accent" />
                   {step.code}
