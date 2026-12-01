@@ -12,7 +12,7 @@ const ACTION_TONES = {
   surface: "bg-surface text-foreground hover:bg-surface-muted",
 } as const;
 
-/** One tile of the console under the stage: a mono step tag over the action, arrow at the far edge. */
+/** One tile of the console under the stage: the action, arrow at the far edge. */
 function ConsoleAction({ action, step }: { action: Action; step: number }) {
   return (
     <Link
@@ -26,10 +26,7 @@ function ConsoleAction({ action, step }: { action: Action; step: number }) {
         ACTION_TONES[action.tone],
       )}
     >
-      <span className="flex flex-col gap-1">
-        <span className="font-mono text-2xs tracking-[0.2em] uppercase">{action.tag}</span>
-        <span className="text-lg font-bold tracking-tight sm:text-2xl">{action.label}</span>
-      </span>
+      <span className="font-display text-lg font-bold tracking-tight sm:text-2xl">{action.label}</span>
       <span aria-hidden className="font-mono text-2xl transition-transform motion-safe:group-hover:translate-x-2">
         →
       </span>

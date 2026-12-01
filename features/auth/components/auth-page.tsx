@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { Card } from "@/components/ui/card";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { LoadingText } from "@/components/ui/loading-text";
 import { AuthForm } from "@/features/auth/components/auth-form";
 import { getCurrentUser } from "@/features/auth/services/auth-service";
@@ -35,7 +34,6 @@ export function AuthPage({ mode, searchParams }: { mode: "login" | "register"; s
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 py-12">
       <Card className="flex flex-col gap-6 p-6">
         <div className="flex flex-col gap-1.5">
-          <Eyebrow>Akun Beresin</Eyebrow>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{COPY[mode].title}</h1>
           <p className="text-sm text-muted">{COPY[mode].description}</p>
         </div>

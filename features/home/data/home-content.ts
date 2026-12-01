@@ -11,8 +11,8 @@ export const HERO_CONTENT = {
     "Putar laptopnya, klik bagian yang bermasalah, dan lihat kisaran biaya sebelum membuka satu baut pun. Part yang cocok dan jadwal teknisi menunggu di langkah berikutnya.",
   /** Console tiles under the stage, in the order a visitor would take them. */
   actions: [
-    { tag: "01 · Workbench", label: "Mulai Diagnostik 3D", href: "/workbench", tone: "accent" },
-    { tag: "02 · Katalog", label: "Katalog Spare Part", href: "/spare-parts", tone: "surface" },
+    { label: "Mulai Diagnostik 3D", href: "/workbench", tone: "accent" },
+    { label: "Katalog Spare Part", href: "/spare-parts", tone: "surface" },
   ],
 } as const;
 

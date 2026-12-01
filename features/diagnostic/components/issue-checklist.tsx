@@ -2,7 +2,6 @@
 
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { MODULE_LABELS, SEVERITY_LABELS } from "@/lib/constants/modules";
 import { formatCostRange, formatDuration } from "@/lib/format";
 import { useDiagnosticStore } from "@/stores/diagnostic-store";
@@ -32,10 +31,7 @@ export function IssueChecklist({ issues }: { issues: DiagnosticIssue[] }) {
 
   return (
     <section className="flex flex-col gap-3" aria-live="polite">
-      <div>
-        <Eyebrow tone="muted">{selectedModule}</Eyebrow>
-        <h2 className="text-lg font-bold tracking-tight">Gejala {MODULE_LABELS[selectedModule]}</h2>
-      </div>
+      <h2 className="text-lg font-bold tracking-tight">Gejala {MODULE_LABELS[selectedModule]}</h2>
       {moduleIssues.length === 0 ? (
         <p className="text-sm text-muted">Belum ada data kerusakan untuk modul ini.</p>
       ) : (

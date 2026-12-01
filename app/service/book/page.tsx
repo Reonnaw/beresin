@@ -22,7 +22,6 @@ export default function ServiceBookPage() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-8">
       <PageHeader
-        eyebrow="Servis · jadwalkan teknisi"
         title="Booking Servis"
         description="Hasil diagnosis dari Workbench ikut terkirim ke teknisi beserta estimasi biayanya."
       />

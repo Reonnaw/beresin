@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 
 import { Card } from "@/components/ui/card";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { AddToCartButton } from "@/features/cart/components/add-to-cart-button";
 import { toCartProduct } from "@/features/cart/lib/cart";
 import { getDiagnosticIssues } from "@/features/diagnostic/services/diagnostic-service";
@@ -21,10 +20,10 @@ export async function SparePartDetail({ params }: { params: Promise<{ sku: strin
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <Eyebrow>
-            {MODULE_LABELS[part.module_type]} · {part.sku}
-          </Eyebrow>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{part.name}</h1>
+          <p className="text-sm text-muted">
+            {MODULE_LABELS[part.module_type]} · SKU {part.sku}
+          </p>
           {part.description && <p className="max-w-2xl text-muted">{part.description}</p>}
         </div>
 

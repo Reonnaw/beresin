@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 
 import { buttonStyles } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { requireUser } from "@/features/auth/services/auth-service";
 import { ClearCart } from "@/features/checkout/components/clear-cart";
 import { getOrder } from "@/features/checkout/services/order-service";
@@ -24,8 +23,7 @@ export async function OrderConfirmation({
     <Card className="flex flex-col gap-5 p-6">
       <ClearCart />
       <div className="flex flex-col gap-1">
-        <Eyebrow tone="success">Pesanan dibuat</Eyebrow>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Terima kasih!</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Pesanan dibuat. Terima kasih!</h1>
         <p className="text-sm text-muted">
           No. pesanan <span className="font-mono text-foreground">{formatShortId(order.id)}</span>{" "}
           · {formatDateTime(order.created_at)}

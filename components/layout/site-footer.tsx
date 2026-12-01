@@ -4,7 +4,6 @@ import { BrandLink } from "@/components/layout/brand-link";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { focusRing } from "@/components/ui/button";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { cn } from "@/lib/cn";
 
 /** Site map and the theme switcher, which the header hides on small screens to keep its row usable. */
@@ -31,7 +30,7 @@ export function SiteFooter() {
           </ul>
         </nav>
         <div className="flex flex-col items-start gap-2">
-          <Eyebrow tone="muted">Tema</Eyebrow>
+          <p className="text-sm font-semibold">Tema</p>
           <ThemeSwitcher />
         </div>
       </div>

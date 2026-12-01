@@ -11,7 +11,6 @@ export default function SparePartsPage(props: PageProps<"/spare-parts">) {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-8">
       <PageHeader
-        eyebrow="Katalog · modul pengganti"
         title="Katalog Spare Part"
         description="Modul pengganti untuk laptop modular. Pilih seri laptop untuk melihat part yang kompatibel."
       />

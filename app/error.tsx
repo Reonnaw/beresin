@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Eyebrow } from "@/components/ui/eyebrow";
 
 export default function Error({
   error,
@@ -21,7 +20,6 @@ export default function Error({
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-start justify-center gap-4 px-6 py-24">
-      <Eyebrow tone="danger">Gangguan</Eyebrow>
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Terjadi kesalahan</h1>
       <p className="text-muted">
         Halaman ini gagal dimuat. Coba lagi, atau kembali beberapa saat lagi.

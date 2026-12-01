@@ -17,7 +17,6 @@ export default function CheckoutPage() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-8">
       <PageHeader
-        eyebrow="Belanja · langkah akhir"
         title="Checkout"
         description="Harga dan stok dihitung ulang dari katalog saat pesanan dibuat."
       />

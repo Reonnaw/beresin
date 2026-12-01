@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { LoadingText } from "@/components/ui/loading-text";
 import { DiagnosticSection } from "@/features/diagnostic/components/diagnostic-section";
 import { ExplodeControl } from "@/features/workbench/components/explode-control";
@@ -22,10 +21,7 @@ export default function WorkbenchPage() {
         <ModuleFromUrl />
       </Suspense>
       <aside className="flex flex-col gap-6 border-t border-border bg-surface p-5 lg:overflow-y-auto lg:border-t-0 lg:border-l">
-        <div className="flex flex-col gap-1.5">
-          <Eyebrow>Diagnostik 3D</Eyebrow>
-          <h1 className="text-2xl font-bold tracking-tight">Workbench</h1>
-        </div>
+        <h1 className="text-2xl font-bold tracking-tight">Workbench</h1>
         <Suspense fallback={<LoadingText>Memuat data diagnostik…</LoadingText>}>
           <DiagnosticSection />
         </Suspense>
