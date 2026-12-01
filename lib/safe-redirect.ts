@@ -5,3 +5,14 @@ export function safeNextPath(value: unknown, fallback = "/"): string {
   }
   return value;
 }
+
+const AUTH_PAGE = /^\/(?:login|register)(?:[/?#]|$)/;
+
+/**
+ * Like safeNextPath, but never returns /login or /register: a signed-in user sent back to an auth page
+ * is redirected again, which would loop forever.
+ */
+export function safeAuthNextPath(value: unknown, fallback = "/"): string {
+  const path = safeNextPath(value, fallback);
+  return AUTH_PAGE.test(path) ? fallback : path;
+}

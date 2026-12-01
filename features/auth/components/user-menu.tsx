@@ -10,9 +10,15 @@ export async function UserMenu() {
 
   if (!user) {
     return (
-      <Link href="/login" className={buttonStyles({ size: "sm" })}>
-        Masuk
-      </Link>
+      <div className="flex items-center gap-2">
+        {/* Phones keep only the primary action; the login page links to registration. */}
+        <Link href="/register" className={buttonStyles({ variant: "secondary", size: "sm", className: "max-sm:hidden" })}>
+          Daftar
+        </Link>
+        <Link href="/login" className={buttonStyles({ size: "sm" })}>
+          Masuk
+        </Link>
+      </div>
     );
   }
 
