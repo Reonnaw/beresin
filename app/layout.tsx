@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -9,9 +9,16 @@ import { ThemeScript } from "@/components/theme/theme-script";
 
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta-sans",
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
   subsets: ["latin"],
+});
+
+// Headlines only: the optical-size axis keeps big titles tight and small ones open.
+const bricolageGrotesque = Bricolage_Grotesque({
+  variable: "--font-bricolage-grotesque",
+  subsets: ["latin"],
+  axes: ["opsz"],
 });
 
 const jetBrainsMono = JetBrains_Mono({
@@ -35,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       data-theme="light"
       suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${jetBrainsMono.variable} font-sans h-full antialiased`}
+      className={`${instrumentSans.variable} ${bricolageGrotesque.variable} ${jetBrainsMono.variable} font-sans h-full antialiased`}
     >
       <head>
         <ThemeScript />
