@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Field, inputStyles } from "@/components/ui/field";
 import { inlineLinkStyles } from "@/components/ui/text-link";
 import { type AuthFormState, signIn, signUp } from "@/features/auth/actions";
+import type { AuthField } from "@/features/auth/lib/validation";
 
 type AuthFormProps = {
   mode: "login" | "register";
@@ -21,35 +22,57 @@ export function AuthForm({ mode, next, initialError }: AuthFormProps) {
     { error: initialError },
   );
   const switchHref = `${isRegister ? "/login" : "/register"}?next=${encodeURIComponent(next)}`;
+  const fieldErrors = state.fieldErrors ?? {};
+
+  /** aria props for a control; they point at the message Field renders for `id`. */
+  const invalidProps = (id: AuthField, hasHint = false) => ({
+    "aria-invalid": fieldErrors[id] ? true : undefined,
+    "aria-describedby": fieldErrors[id] || hasHint ? `${id}-message` : undefined,
+  });
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    // noValidate: the server validates, so messages stay in Indonesian instead of the browser's language.
+    <form action={formAction} noValidate className="flex flex-col gap-4">
       <input type="hidden" name="next" value={next} />
       {isRegister && (
-        <Field id="fullName" label="Nama lengkap">
-          <input id="fullName" name="fullName" autoComplete="name" required className={inputStyles} />
+        <Field id="fullName" label="Nama lengkap" error={fieldErrors.fullName}>
+          <input
+            id="fullName"
+            name="fullName"
+            autoComplete="name"
+            required
+            defaultValue={state.values?.fullName}
+            className={inputStyles}
+            {...invalidProps("fullName")}
+          />
         </Field>
       )}
-      <Field id="email" label="Email">
+      <Field id="email" label="Email" error={fieldErrors.email}>
         <input
           id="email"
           name="email"
           type="email"
           autoComplete="email"
           required
+          defaultValue={state.values?.email}
           className={inputStyles}
+          {...invalidProps("email")}
         />
       </Field>
-      <Field id="password" label="Kata sandi" hint={isRegister ? "Minimal 8 karakter." : undefined}>
+      <Field
+        id="password"
+        label="Kata sandi"
+        hint={isRegister ? "Minimal 8 karakter." : undefined}
+        error={fieldErrors.password}
+      >
         <input
           id="password"
           name="password"
           type="password"
           autoComplete={isRegister ? "new-password" : "current-password"}
-          minLength={isRegister ? 8 : undefined}
           required
-          aria-describedby={isRegister ? "password-message" : undefined}
           className={inputStyles}
+          {...invalidProps("password", isRegister)}
         />
       </Field>
 
