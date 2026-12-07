@@ -2,7 +2,7 @@
 
 import { Instance, Instances, RoundedBox } from "@react-three/drei";
 
-import { HARDWARE_MATERIALS } from "@/features/home/components/three/hardware-materials";
+import { HARDWARE_MATERIALS } from "@/components/three/hardware-materials";
 import { useScenePalette } from "@/hooks/use-scene-palette";
 
 const WIDTH = 2.6;

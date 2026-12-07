@@ -7,9 +7,12 @@ type WorkbenchState = {
   explode: number;
   hiddenModules: ModuleType[];
   selectedModule: ModuleType | null;
+  /** Name tags floating over each part on the canvas. */
+  showLabels: boolean;
   setExplode: (value: number) => void;
   toggleModule: (module: ModuleType) => void;
   selectModule: (module: ModuleType | null) => void;
+  toggleLabels: () => void;
   reset: () => void;
 };
 
@@ -17,6 +20,7 @@ const initialState = {
   explode: 0,
   hiddenModules: [] as ModuleType[],
   selectedModule: null,
+  showLabels: true,
 };
 
 export const useWorkbenchStore = create<WorkbenchState>()((set) => ({
@@ -37,5 +41,6 @@ export const useWorkbenchStore = create<WorkbenchState>()((set) => ({
       };
     }),
   selectModule: (module) => set({ selectedModule: module }),
+  toggleLabels: () => set((state) => ({ showLabels: !state.showLabels })),
   reset: () => set(initialState),
 }));

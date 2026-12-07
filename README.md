@@ -29,7 +29,7 @@ Dengan CLI yang sudah di-link: `supabase db push`, lalu jalankan `seed.sql`. Unt
 | Route | Isi |
 | --- | --- |
 | `/` | Beranda: panggung 3D laptop di atas pedestal dengan part yang melayang, ringkasan modul, alur kerja |
-| `/workbench` | Workbench: kanvas 3D, exploded view, pilih modul, checklist gejala, estimasi biaya |
+| `/workbench` | Workbench: laptop 3D yang digambar penuh lewat kode (tanpa file model), exploded view, nama tiap bagian, panduan upgrade untuk pemula, checklist gejala, estimasi biaya |
 | `/spare-parts` | Katalog spare part, filter modul, status stok, rating dan ulasan pembeli |
 | `/spare-parts/[sku]` | Detail spare part dan kerusakan yang diatasi |
 | `/cart` | Keranjang (disimpan di localStorage) |
@@ -56,7 +56,7 @@ components/layout/         Shell aplikasi: header, footer, navigasi, page header
 components/theme/          Tema terang/gelap: token, script anti-flash, provider, switcher
 components/three/          Pencahayaan 3D bersama untuk semua kanvas
 features/<domain>/
-  components/              Komponen fitur (home, workbench, diagnostic, spare-parts, cart, checkout, service, auth)
+  components/              Komponen fitur (home, workbench, diagnostic, spare-parts, reviews, cart, checkout, service, auth)
   components/three/        Objek 3D prosedural (beranda: pedestal, lantai grid, laptop, part melayang)
   data/                    Konten statis beranda
   services/                Query Supabase sisi server (server-only)

@@ -1,16 +1,16 @@
 "use client";
 
-import { Edges, useCursor } from "@react-three/drei";
+import { useCursor } from "@react-three/drei";
 import { useState } from "react";
 
-import { explodeOffset, MODULE_LAYOUT } from "@/features/workbench/lib/module-layout";
+import { MODULE_MESHES, TintContext } from "@/features/workbench/components/laptop-parts";
+import { explodeOffset } from "@/features/workbench/lib/module-layout";
 import { useScenePalette } from "@/hooks/use-scene-palette";
 import { useDiagnosticStore } from "@/stores/diagnostic-store";
 import { useWorkbenchStore } from "@/stores/workbench-store";
 import type { ModuleType } from "@/types/domain";
 
-export function LaptopModule({ type }: { type: ModuleType }) {
-  const layout = MODULE_LAYOUT[type];
+export function LaptopModule({ type, animate }: { type: ModuleType; animate: boolean }) {
   const palette = useScenePalette();
   const explode = useWorkbenchStore((s) => s.explode);
   const selected = useWorkbenchStore((s) => s.selectedModule === type);
@@ -18,6 +18,13 @@ export function LaptopModule({ type }: { type: ModuleType }) {
   const damaged = useDiagnosticStore((s) => s.findings.some((f) => f.moduleType === type));
   const [hovered, setHovered] = useState(false);
   useCursor(hovered);
+
+  // A damaged part stays red; selecting it only deepens the glow.
+  const tint = damaged
+    ? { color: palette.fault, intensity: selected ? 0.7 : 0.45 }
+    : { color: palette.select, intensity: selected ? 0.45 : hovered ? 0.2 : 0 };
+  const Mesh = MODULE_MESHES[type];
+  const sides = type === "expansion_card" ? ([1, -1] as const) : ([1] as const);
 
   return (
     <group
@@ -32,24 +39,13 @@ export function LaptopModule({ type }: { type: ModuleType }) {
       }}
       onPointerOut={() => setHovered(false)}
     >
-      {layout.parts.map((part, index) => {
-        const [dx, dy, dz] = explodeOffset(layout, part, explode);
-        const [x, y, z] = part.position;
-        return (
-          <mesh key={index} position={[x + dx, y + dy, z + dz]} rotation={part.rotation}>
-            <boxGeometry args={part.size} />
-            <meshStandardMaterial
-              color={damaged ? palette.fault : selected ? palette.select : layout.color}
-              emissive={palette.select}
-              emissiveIntensity={hovered && !selected ? 0.25 : 0}
-              roughness={0.6}
-              metalness={0.2}
-            />
-            {/* A damaged module is already red, so selection moves to its outline. */}
-            <Edges color={selected && damaged ? palette.select : palette.edge} />
-          </mesh>
-        );
-      })}
+      <TintContext value={tint}>
+        {sides.map((side) => (
+          <group key={side} position={explodeOffset(type, explode, side)}>
+            <Mesh side={side} animate={animate} />
+          </group>
+        ))}
+      </TintContext>
     </group>
   );
 }

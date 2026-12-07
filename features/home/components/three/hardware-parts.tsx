@@ -5,7 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { type ComponentType, useRef } from "react";
 import { DoubleSide, type Group } from "three";
 
-import { HARDWARE_MATERIALS } from "@/features/home/components/three/hardware-materials";
+import { HARDWARE_MATERIALS } from "@/components/three/hardware-materials";
 import { useScenePalette } from "@/hooks/use-scene-palette";
 import type { ModuleType } from "@/types/domain";
 

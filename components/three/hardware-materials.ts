@@ -14,4 +14,9 @@ export const HARDWARE_MATERIALS = {
   fanHousing: "#2A3140",
   fanBase: "#1B2130",
   seam: "#5B6478",
+  aluminum: "#B8BEC8",
+  bezel: "#0B0C0E",
+  connector: "#E4E0D4",
+  choke: "#5E636C",
+  rubber: "#101114",
 } as const;

@@ -5,6 +5,7 @@ import { Canvas } from "@react-three/fiber";
 
 import { SceneLights } from "@/components/three/scene-lights";
 import { LaptopAssembly } from "@/features/workbench/components/laptop-assembly";
+import { LabelProjector, PartLabels } from "@/features/workbench/components/part-labels";
 import { useScenePalette } from "@/hooks/use-scene-palette";
 import { useWorkbenchStore } from "@/stores/workbench-store";
 
@@ -18,24 +19,28 @@ export default function WorkbenchScene() {
   const selectModule = useWorkbenchStore((s) => s.selectModule);
 
   return (
-    <Canvas
-      camera={{ position: [3.6, 3.2, 4.4], fov: 40 }}
-      dpr={[1, 2]}
-      onPointerMissed={() => selectModule(null)}
-    >
-      <SceneLights />
-      <BenchGrid />
+    <div className="relative h-full">
+      <Canvas
+        camera={{ position: [4.6, 4, 5.6], fov: 40 }}
+        dpr={[1, 2]}
+        onPointerMissed={() => selectModule(null)}
+      >
+        <SceneLights />
+        <BenchGrid />
 
-      <LaptopAssembly />
+        <LaptopAssembly />
+        <LabelProjector />
 
-      <OrbitControls
-        makeDefault
-        target={[0, 0.5, 0]}
-        enablePan={false}
-        minDistance={3}
-        maxDistance={10}
-        maxPolarAngle={Math.PI / 2 - 0.05}
-      />
-    </Canvas>
+        <OrbitControls
+          makeDefault
+          target={[0, 0.85, -0.25]}
+          enablePan={false}
+          minDistance={2.5}
+          maxDistance={11}
+          maxPolarAngle={Math.PI / 2 - 0.05}
+        />
+      </Canvas>
+      <PartLabels />
+    </div>
   );
 }
