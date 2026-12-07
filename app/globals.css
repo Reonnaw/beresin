@@ -119,8 +119,8 @@ body {
 
 /*
  * Motion. Page load plays a short intro; everything else is tied to scroll position.
- * <ScrollProgress> writes --p (0 before, 1 in place) on [data-scroll] elements and the
- * scroll speed --v on <html>. Each class below reads them, falling back to the finished
+ * <ScrollProgress> writes --p (0 before, 1 in place) on [data-scroll] elements.
+ * Each class below reads it, falling back to the finished
  * state, so without JavaScript or with reduced motion every element simply sits in place.
  */
 @keyframes rise {
@@ -204,12 +204,6 @@ body {
   .lift {
     translate: 0 calc(var(--p, 0) * -4rem);
     opacity: calc(1 - var(--p, 0) * 1.4);
-  }
-
-  /* data-scroll="cover": slides sideways with the page (--dir sets the way) and leans with scroll speed. */
-  .ticker {
-    translate: calc((var(--p, 0.5) - 0.5) * var(--dir, 1) * 40% - 10%) 0;
-    transform: skewX(clamp(-8deg, var(--v, 0) * -0.25deg, 8deg));
   }
 }
 

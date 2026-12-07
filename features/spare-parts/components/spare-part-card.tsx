@@ -8,9 +8,9 @@ import { StockBadge } from "@/features/spare-parts/components/stock-badge";
 import { MODULE_LABELS } from "@/lib/constants/modules";
 import { cn } from "@/lib/cn";
 import { formatRupiah } from "@/lib/format";
-import type { SparePartWithModel } from "@/types/domain";
+import type { SparePart } from "@/types/domain";
 
-export function SparePartCard({ part }: { part: SparePartWithModel }) {
+export function SparePartCard({ part }: { part: SparePart }) {
   return (
     <Card className="relative flex w-full flex-col gap-3 p-4 transition-colors hover:border-accent-secondary">
       <div className="flex items-center justify-between gap-2">
@@ -31,9 +31,6 @@ export function SparePartCard({ part }: { part: SparePartWithModel }) {
         </h2>
         <p className="text-xs text-muted tabular-nums">{part.sku}</p>
       </div>
-      <p className="text-xs text-muted">
-        Kompatibel: {part.laptop_models?.name ?? "Semua seri (universal)"}
-      </p>
       <p className="border-t border-border pt-3 text-lg font-semibold tabular-nums">
         {formatRupiah(part.price)}
       </p>

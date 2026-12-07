@@ -30,8 +30,6 @@ export async function SparePartDetail({ params }: { params: Promise<{ sku: strin
         <dl className="grid max-w-lg grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-t border-border pt-4 text-sm">
           <dt className="text-muted">Modul</dt>
           <dd>{MODULE_LABELS[part.module_type]}</dd>
-          <dt className="text-muted">Kompatibel</dt>
-          <dd>{part.laptop_models?.name ?? "Semua seri (universal)"}</dd>
           <dt className="text-muted">Stok</dt>
           <dd className="tabular-nums">{part.stock} unit</dd>
         </dl>

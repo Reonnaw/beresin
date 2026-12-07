@@ -9,7 +9,7 @@ const EASE = 0.16;
 
 /**
  * Writes scroll progress as `--p` (0 to 1) onto every `[data-scroll="enter|cover|leave|pin"]`
- * element, with an optional `data-span` for enter, and the smoothed scroll speed as `--v` on <html>.
+ * element, with an optional `data-span` for enter.
  * CSS classes in globals.css turn those into motion. It only runs while something is still easing,
  * and never for reduced-motion users, whose elements keep the CSS fallback: fully in place.
  */
@@ -17,21 +17,14 @@ export function ScrollProgress() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const root = document.documentElement;
     const eased = new WeakMap<HTMLElement, number>();
     let frame = 0;
-    let lastY = window.scrollY;
-    let velocity = 0;
 
     const tick = () => {
       frame = 0;
       const viewport = window.innerHeight;
       const atPageEnd = window.scrollY + viewport >= document.documentElement.scrollHeight - 2;
-      velocity += (window.scrollY - lastY - velocity) * 0.2;
-      lastY = window.scrollY;
-      if (Math.abs(velocity) < 0.05) velocity = 0;
-      root.style.setProperty("--v", velocity.toFixed(2));
-      let moving = velocity !== 0;
+      let moving = false;
 
       for (const el of document.querySelectorAll<HTMLElement>("[data-scroll]")) {
         const rect = el.getBoundingClientRect();

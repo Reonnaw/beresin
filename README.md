@@ -27,9 +27,9 @@ Dengan CLI yang sudah di-link: `supabase db push`, lalu jalankan `seed.sql`. Unt
 
 | Route | Isi |
 | --- | --- |
-| `/` | Beranda: panggung 3D laptop di atas pedestal dengan part yang melayang, ringkasan modul, alur kerja, seri yang didukung |
+| `/` | Beranda: panggung 3D laptop di atas pedestal dengan part yang melayang, ringkasan modul, alur kerja |
 | `/workbench` | Workbench: kanvas 3D, exploded view, pilih modul, checklist gejala, estimasi biaya |
-| `/spare-parts` | Katalog spare part, filter modul dan seri laptop, status stok |
+| `/spare-parts` | Katalog spare part, filter modul, status stok |
 | `/spare-parts/[sku]` | Detail spare part dan kerusakan yang diatasi |
 | `/cart` | Keranjang (disimpan di localStorage) |
 | `/checkout` | Checkout; pesanan dibuat oleh `place_order` |
@@ -81,7 +81,7 @@ Light dan dark mode memakai CSS custom properties di `app/globals.css`, dipilih 
 
 ## Animasi scroll
 
-`components/ui/scroll-progress.tsx` menulis progres scroll `--p` (0 sampai 1) ke setiap elemen yang memakai `scrollMotion()`, dan kecepatan scroll `--v` ke `<html>`. Kelas di `app/globals.css` membaca nilai itu:
+`components/ui/scroll-progress.tsx` menulis progres scroll `--p` (0 sampai 1) ke setiap elemen yang memakai `scrollMotion()`. Kelas di `app/globals.css` membaca nilai itu:
 
 | Kelas | Efek |
 | --- | --- |
@@ -89,7 +89,6 @@ Light dan dark mode memakai CSS custom properties di `app/globals.css`, dipilih 
 | `stagger`, `flow-step` | Anak elemen datang bergiliran sesuai `motionStep(i)` |
 | `draw`, `approach` | Garis tergambar melintang, panel maju mendekat |
 | `recede`, `lift` | Mode `leave`: hero mengecil dan teks naik saat discroll lewat |
-| `ticker` | Mode `cover`: baris bergeser dan miring mengikuti kecepatan scroll |
 
 Mode `pin` dipakai untuk section tinggi dengan isi `sticky`. Tanpa JavaScript atau dengan `prefers-reduced-motion`, semua elemen tampil di posisi akhir.
 

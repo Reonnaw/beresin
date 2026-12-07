@@ -5,8 +5,8 @@ import { scrollMotion } from "@/components/ui/motion";
 import { actionLinkStyles } from "@/components/ui/text-link";
 import { CatalogFilters } from "@/features/spare-parts/components/catalog-filters";
 import { SparePartCard } from "@/features/spare-parts/components/spare-part-card";
-import { getLaptopModels, getSpareParts } from "@/features/spare-parts/services/spare-part-service";
-import { firstParam, parseModuleType } from "@/lib/search-params";
+import { getSpareParts } from "@/features/spare-parts/services/spare-part-service";
+import { parseModuleType } from "@/lib/search-params";
 
 export async function SparePartCatalog({
   searchParams,
@@ -15,14 +15,11 @@ export async function SparePartCatalog({
 }) {
   const params = await searchParams;
   const moduleType = parseModuleType(params.module);
-  const models = await getLaptopModels();
-  // Unknown slugs fall back to "all models" instead of an empty catalog.
-  const model = models.find((m) => m.slug === firstParam(params.model));
-  const parts = await getSpareParts({ moduleType, modelId: model?.id });
+  const parts = await getSpareParts(moduleType);
 
   return (
     <>
-      <CatalogFilters models={models} active={{ module: moduleType, model: model?.slug }} />
+      <CatalogFilters active={moduleType} />
       <p className="text-xs text-muted tabular-nums" aria-live="polite">
         {parts.length} spare part
       </p>
@@ -30,7 +27,7 @@ export async function SparePartCatalog({
         <EmptyState
           action={
             <Link href="/spare-parts" className={actionLinkStyles}>
-              Hapus semua filter
+              Lihat semua spare part
             </Link>
           }
         >
