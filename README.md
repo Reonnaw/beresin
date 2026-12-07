@@ -19,7 +19,8 @@ Jalankan skema lalu data contoh di project Supabase, lewat SQL Editor atau Supab
 
 1. `supabase/migrations/20261121000000_init_schema.sql`: enum, tabel, trigger, RLS, dan fungsi `place_order`.
 2. `supabase/migrations/20261121000001_grant_api_roles.sql`: hak akses tabel untuk role `anon` dan `authenticated`.
-3. `supabase/seed.sql`: dua seri laptop, daftar kerusakan, dan katalog spare part.
+3. `supabase/migrations/20261207000000_part_reviews.sql`: tabel `part_reviews` untuk rating dan ulasan. Hanya pembeli dengan pesanan yang tidak dibatalkan yang bisa mengulas, satu ulasan per part.
+4. `supabase/seed.sql`: dua seri laptop, daftar kerusakan, dan katalog spare part.
 
 Dengan CLI yang sudah di-link: `supabase db push`, lalu jalankan `seed.sql`. Untuk menjadikan akun teknisi atau admin, ubah `profiles.role` dari dashboard.
 
@@ -29,7 +30,7 @@ Dengan CLI yang sudah di-link: `supabase db push`, lalu jalankan `seed.sql`. Unt
 | --- | --- |
 | `/` | Beranda: panggung 3D laptop di atas pedestal dengan part yang melayang, ringkasan modul, alur kerja |
 | `/workbench` | Workbench: kanvas 3D, exploded view, pilih modul, checklist gejala, estimasi biaya |
-| `/spare-parts` | Katalog spare part, filter modul, status stok |
+| `/spare-parts` | Katalog spare part, filter modul, status stok, rating dan ulasan pembeli |
 | `/spare-parts/[sku]` | Detail spare part dan kerusakan yang diatasi |
 | `/cart` | Keranjang (disimpan di localStorage) |
 | `/checkout` | Checkout; pesanan dibuat oleh `place_order` |

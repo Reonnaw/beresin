@@ -348,11 +348,63 @@ export type Database = {
           },
         ];
       };
+      part_reviews: {
+        Row: {
+          id: string;
+          spare_part_id: string;
+          user_id: string;
+          author_name: string;
+          rating: number;
+          comment: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          spare_part_id: string;
+          user_id: string;
+          author_name?: string;
+          rating: number;
+          comment?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          spare_part_id?: string;
+          user_id?: string;
+          author_name?: string;
+          rating?: number;
+          comment?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "part_reviews_spare_part_id_fkey";
+            columns: ["spare_part_id"];
+            isOneToOne: false;
+            referencedRelation: "spare_parts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "part_reviews_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      has_purchased: {
+        Args: { part: string };
+        Returns: boolean;
+      };
       place_order: {
         Args: { items: Json; shipping_address: string };
         Returns: string;

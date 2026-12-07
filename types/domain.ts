@@ -15,6 +15,7 @@ export type SparePart = Tables<"spare_parts">;
 export type ServiceBooking = Tables<"service_bookings">;
 export type Order = Tables<"orders">;
 export type OrderItem = Tables<"order_items">;
+export type PartReview = Tables<"part_reviews">;
 
 export type LaptopModelWithComponents = LaptopModel & {
   laptop_components: LaptopComponent[];
@@ -40,4 +41,9 @@ export type DiagnosisSnapshot = {
 
 export type ServiceBookingWithModel = ServiceBooking & {
   laptop_models: Pick<LaptopModel, "name">;
+};
+
+/** A catalog part with only the star values of its reviews, enough for the summary line. */
+export type SparePartWithRatings = SparePart & {
+  part_reviews: Pick<PartReview, "rating">[];
 };

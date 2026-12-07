@@ -12,7 +12,7 @@ export default function SparePartsPage(props: PageProps<"/spare-parts">) {
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-8">
       <PageHeader
         title="Katalog Spare Part"
-        description="Part pengganti dan upgrade untuk laptopmu. Saring per modul dan cek stok sebelum checkout."
+        description="Part pengganti dan upgrade untuk laptopmu. Saring per modul, cek stok, dan baca ulasan pembeli sebelum checkout."
       />
       <Suspense fallback={<LoadingText>Memuat katalog…</LoadingText>}>
         <SparePartCatalog searchParams={props.searchParams} />
