@@ -1,3 +1,7 @@
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+
+# @react-three/drei pulls in an old cross-spawn with a known command injection hole.
+overrides:
+  cross-spawn@7: ^7.1.1
