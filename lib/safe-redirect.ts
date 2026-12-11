@@ -1,6 +1,9 @@
+// Browsers drop tabs and newlines from URLs, so "/\t/evil.com" would become "//evil.com".
+const UNSAFE = /^\/\/|[\\\u0000-\u001f]/;
+
 /** Accepts only same-origin paths, so ?next= cannot send users to another site. */
 export function safeNextPath(value: unknown, fallback = "/"): string {
-  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
+  if (typeof value !== "string" || !value.startsWith("/") || UNSAFE.test(value)) {
     return fallback;
   }
   return value;
