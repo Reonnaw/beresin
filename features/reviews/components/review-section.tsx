@@ -37,6 +37,13 @@ async function ReviewComposer({ part, user, reviews }: ComposerProps) {
 
 export async function ReviewSection({ part }: { part: PartRef }) {
   const [reviews, user] = await Promise.all([getPartReviews(part.id), getCurrentUser()]);
+  if (!reviews) {
+    return (
+      <p id="ulasan" className="border-t border-border pt-8 text-sm text-muted">
+        Ulasan sedang tidak bisa dimuat. Coba muat ulang halaman sebentar lagi.
+      </p>
+    );
+  }
   const summary = summarizeRatings(reviews.map((review) => review.rating));
 
   return (
