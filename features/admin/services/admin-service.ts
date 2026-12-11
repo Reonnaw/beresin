@@ -24,7 +24,7 @@ export async function getAdminBookings(status?: BookingStatus) {
   let query = supabase
     .from("service_bookings")
     // Bookings point at profiles twice (customer and technician), so the relation has to be named.
-    .select("*, laptop_models(name), profiles!service_bookings_user_id_fkey(full_name, phone)");
+    .select("*, profiles!service_bookings_user_id_fkey(full_name, phone)");
   if (status) query = query.eq("status", status);
   const { data, error } = await query.order("scheduled_at", { ascending: false }).limit(LIST_LIMIT);
   if (error) throw new Error(`Gagal memuat booking: ${error.message}`);

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
-import type { LaptopModel, ModuleType, SparePart, SparePartWithRatings } from "@/types/domain";
+import type { ModuleType, SparePart, SparePartWithRatings } from "@/types/domain";
 
 /**
  * Stars are an extra on top of the catalog, so they load in their own query: if reviews fail
@@ -18,13 +18,6 @@ async function withRatings(parts: SparePart[]): Promise<SparePartWithRatings[]> 
 
   const byPart = Map.groupBy(data ?? [], (review) => review.spare_part_id);
   return parts.map((part) => ({ ...part, part_reviews: byPart.get(part.id) ?? [] }));
-}
-
-export async function getLaptopModels(): Promise<LaptopModel[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("laptop_models").select("*").order("name");
-  if (error) throw new Error(`Gagal memuat seri laptop: ${error.message}`);
-  return data;
 }
 
 export async function getSpareParts(moduleType?: ModuleType): Promise<SparePartWithRatings[]> {

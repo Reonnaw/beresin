@@ -5,10 +5,10 @@ import { cn } from "@/lib/cn";
 import { MODULE_LABELS } from "@/lib/constants/modules";
 import { SERVICE_TYPE_LABELS } from "@/lib/constants/service";
 import { formatDateTime, formatRupiah, formatShortId } from "@/lib/format";
-import type { DiagnosticIssue, ServiceBookingWithModel } from "@/types/domain";
+import type { DiagnosticIssue, ServiceBooking } from "@/types/domain";
 
 type BookingCardProps = {
-  booking: ServiceBookingWithModel;
+  booking: ServiceBooking;
   findings: DiagnosticIssue[];
   highlighted: boolean;
 };
@@ -22,7 +22,7 @@ export function BookingCard({ booking, findings, highlighted }: BookingCardProps
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-0.5">
           <p className="text-xs text-muted tabular-nums">Tiket #{formatShortId(booking.id)}</p>
-          <h2 className="font-bold tracking-tight">{booking.laptop_models.name}</h2>
+          <h2 className="font-bold tracking-tight">{SERVICE_TYPE_LABELS[booking.service_type]}</h2>
         </div>
         <BookingStatusBadge status={booking.status} />
       </div>
@@ -30,8 +30,6 @@ export function BookingCard({ booking, findings, highlighted }: BookingCardProps
       <BookingStatusSteps status={booking.status} />
 
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
-        <dt className="text-muted">Metode</dt>
-        <dd>{SERVICE_TYPE_LABELS[booking.service_type]}</dd>
         <dt className="text-muted">Jadwal</dt>
         <dd className="tabular-nums">{formatDateTime(booking.scheduled_at)} WIB</dd>
         {booking.address && (

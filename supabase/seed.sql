@@ -45,7 +45,7 @@ from (values
   ('modular-13', 'screen', 'BRS-SCR-13-2K', 'Panel Layar 13.5" 2K Matte', 'Panel IPS 2256x1504 dengan bezel magnetik.', 1650000, 6),
   ('modular-16', 'screen', 'BRS-SCR-16-QHD', 'Panel Layar 16" QHD 165Hz', 'Panel IPS 2560x1600, refresh 165Hz.', 2900000, 2),
   ('modular-13', 'keyboard', 'BRS-KBD-13-ID', 'Input Deck Keyboard Layout US', 'Input deck lengkap dengan touchpad dan keyboard backlit.', 890000, 10),
-  ('modular-16', 'keyboard', 'BRS-KBD-16-NUM', 'Input Module Numpad 16"', 'Modul numpad tukar pasang untuk seri 16.', 450000, 0),
+  ('modular-16', 'keyboard', 'BRS-KBD-16-NUM', 'Input Module Numpad 16"', 'Modul numpad tukar pasang untuk laptop 16 inci.', 450000, 0),
   ('modular-13', 'battery', 'BRS-BAT-13-61', 'Baterai 61Wh', 'Sel Li-ion 4 cell, 61Wh.', 1150000, 8),
   ('modular-16', 'battery', 'BRS-BAT-16-85', 'Baterai 85Wh', 'Sel Li-ion 4 cell, 85Wh.', 1450000, 3),
   ('modular-13', 'fan', 'BRS-FAN-13-HS', 'Heatsink & Kipas 13"', 'Assembly heatsink tembaga dengan kipas 4 pin.', 380000, 12),
@@ -56,6 +56,6 @@ from (values
   (null, 'ram', 'BRS-RAM-32-D5', 'RAM DDR5 32GB 5600MHz', 'SO-DIMM 262 pin.', 1450000, 0),
   (null, 'expansion_card', 'BRS-EXP-USBC', 'Expansion Card USB-C', 'USB-C 3.2 dengan dukungan charging.', 140000, 40),
   (null, 'expansion_card', 'BRS-EXP-HDMI', 'Expansion Card HDMI 2.1', 'Output video hingga 4K 60Hz.', 260000, 18),
-  ('modular-13', 'motherboard', 'BRS-MB-13-R7', 'Mainboard Ryzen 7 7840U', 'Mainboard pengganti untuk seri 13.', 5200000, 2),
-  ('modular-16', 'motherboard', 'BRS-MB-16-R9', 'Mainboard Ryzen 9 7940HS', 'Mainboard pengganti untuk seri 16.', 7400000, 1)
+  ('modular-13', 'motherboard', 'BRS-MB-13-R7', 'Mainboard Ryzen 7 7840U', 'Mainboard pengganti untuk laptop 13 inci.', 5200000, 2),
+  ('modular-16', 'motherboard', 'BRS-MB-16-R9', 'Mainboard Ryzen 9 7940HS', 'Mainboard pengganti untuk laptop 16 inci.', 7400000, 1)
 ) as p (model_slug, module_type, sku, name, description, price, stock);

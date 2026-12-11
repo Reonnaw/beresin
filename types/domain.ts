@@ -8,8 +8,6 @@ export type BookingStatus = Enums<"booking_status">;
 export type OrderStatus = Enums<"order_status">;
 
 export type Profile = Tables<"profiles">;
-export type LaptopModel = Tables<"laptop_models">;
-export type LaptopComponent = Tables<"laptop_components">;
 export type DiagnosticIssue = Tables<"diagnostic_issues">;
 export type SparePart = Tables<"spare_parts">;
 export type ServiceBooking = Tables<"service_bookings">;
@@ -17,10 +15,6 @@ export type Order = Tables<"orders">;
 export type OrderItem = Tables<"order_items">;
 export type PartReview = Tables<"part_reviews">;
 export type SiteReview = Tables<"site_reviews">;
-
-export type LaptopModelWithComponents = LaptopModel & {
-  laptop_components: LaptopComponent[];
-};
 
 export type OrderWithItems = Order & {
   order_items: (OrderItem & { spare_parts: SparePart })[];
@@ -34,14 +28,7 @@ export type DiagnosisFinding = {
 
 /** Shape stored in service_bookings.diagnosis so the technician sees what the user found. */
 export type DiagnosisSnapshot = {
-  modelId: string;
-  findings: DiagnosisFinding[];
-  estimatedCostMin: number;
-  estimatedCostMax: number;
-};
-
-export type ServiceBookingWithModel = ServiceBooking & {
-  laptop_models: Pick<LaptopModel, "name">;
+  findings: Pick<DiagnosisFinding, "issueId">[];
 };
 
 /** A catalog part with only the star values of its reviews, enough for the summary line. */

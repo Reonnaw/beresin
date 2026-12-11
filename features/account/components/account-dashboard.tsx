@@ -14,10 +14,10 @@ import { getMyBookings } from "@/features/service/services/booking-service";
 import { cn } from "@/lib/cn";
 import { SERVICE_TYPE_LABELS } from "@/lib/constants/service";
 import { formatDateTime, formatRupiah } from "@/lib/format";
-import type { OrderWithItems, ServiceBookingWithModel } from "@/types/domain";
+import type { OrderWithItems, ServiceBooking } from "@/types/domain";
 
 /** The one thing to do next, as a sentence: an unpaid order first, then the next service visit. */
-function nextStep(orders: OrderWithItems[], bookings: ServiceBookingWithModel[]): string {
+function nextStep(orders: OrderWithItems[], bookings: ServiceBooking[]): string {
   const unpaid = orders.filter((order) => order.status === "pending").length;
   if (unpaid > 0) return `${unpaid} pesanan menunggu pembayaran.`;
 
@@ -49,7 +49,7 @@ function OrderRow({ order }: { order: OrderWithItems }) {
   );
 }
 
-function BookingRow({ booking }: { booking: ServiceBookingWithModel }) {
+function BookingRow({ booking }: { booking: ServiceBooking }) {
   return (
     <li className="relative flex flex-wrap items-center gap-x-6 gap-y-2 py-4">
       <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
@@ -57,11 +57,9 @@ function BookingRow({ booking }: { booking: ServiceBookingWithModel }) {
           href={`/service/track#booking-${booking.id}`}
           className={cn("font-semibold after:absolute after:inset-0 hover:underline", focusRing)}
         >
-          {booking.laptop_models.name}
+          {SERVICE_TYPE_LABELS[booking.service_type]}
         </Link>
-        <span className="text-sm text-muted tabular-nums">
-          {formatDateTime(booking.scheduled_at)} WIB, {SERVICE_TYPE_LABELS[booking.service_type].toLowerCase()}
-        </span>
+        <span className="text-sm text-muted tabular-nums">{formatDateTime(booking.scheduled_at)} WIB</span>
       </div>
       <BookingStatusBadge status={booking.status} />
     </li>

@@ -3,7 +3,6 @@
 import { redirect } from "next/navigation";
 
 import { getCurrentUser } from "@/features/auth/services/auth-service";
-import { estimateDiagnosis } from "@/features/diagnostic/lib/estimate";
 import { parseJakartaDateTime, validateSchedule } from "@/features/service/lib/schedule";
 import { SERVICE_TYPES } from "@/lib/constants/service";
 import { createClient } from "@/lib/supabase/server";
@@ -30,9 +29,6 @@ export async function createBooking(_: BookingFormState, formData: FormData): Pr
   const user = await getCurrentUser();
   if (!user) return { error: "Sesi berakhir. Silakan masuk lagi." };
 
-  const modelId = formData.get("modelId");
-  if (!isUuid(modelId)) return { error: "Pilih seri laptop." };
-
   const serviceType = SERVICE_TYPES.find((type) => type === formData.get("serviceType"));
   if (!serviceType) return { error: "Pilih metode servis." };
 
@@ -53,46 +49,23 @@ export async function createBooking(_: BookingFormState, formData: FormData): Pr
   const issueIds = parseIssueIds(formData.get("issueIds"));
   if (!issueIds) return { error: "Data diagnosis tidak valid. Muat ulang halaman lalu coba lagi." };
 
+  // The database turns these ids into the quote, so the browser never decides a price.
+  const diagnosis: DiagnosisSnapshot = { findings: issueIds.map((issueId) => ({ issueId })) };
+
   const supabase = await createClient();
-
-  // Costs are recomputed from the database; the browser only says which issues it found.
-  let estimate = estimateDiagnosis([], []);
-  if (issueIds.length > 0) {
-    const { data: issues, error } = await supabase.from("diagnostic_issues").select("*").in("id", issueIds);
-    if (error) return { error: "Gagal memuat data diagnosis. Coba lagi." };
-    estimate = estimateDiagnosis(issues, issueIds);
-  }
-
-  const diagnosis: DiagnosisSnapshot = {
-    modelId,
-    findings: estimate.issues.map((issue) => ({ moduleType: issue.module_type, issueId: issue.id })),
-    estimatedCostMin: estimate.costMin,
-    estimatedCostMax: estimate.costMax,
-  };
-
   const { data: booking, error } = await supabase
     .from("service_bookings")
     .insert({
       user_id: user.id,
-      model_id: modelId,
       service_type: serviceType,
       scheduled_at: scheduledAt.toISOString(),
       address: serviceType === "home_service" ? address : null,
       notes: notes || null,
       diagnosis,
-      // Quote the upper bound so the final bill never exceeds what the user agreed to.
-      estimated_cost: estimate.issues.length > 0 ? estimate.costMax : null,
     })
     .select("id")
     .single();
 
-  if (error) {
-    return {
-      error:
-        error.code === "23503"
-          ? "Seri laptop tidak ditemukan."
-          : "Booking gagal dibuat. Coba beberapa saat lagi.",
-    };
-  }
+  if (error) return { error: "Booking gagal dibuat. Coba beberapa saat lagi." };
   redirect(`/service/track?booking=${booking.id}`);
 }

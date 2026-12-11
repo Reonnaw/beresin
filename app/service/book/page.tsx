@@ -6,16 +6,12 @@ import { LoadingText } from "@/components/ui/loading-text";
 import { requireUser } from "@/features/auth/services/auth-service";
 import { getDiagnosticIssues } from "@/features/diagnostic/services/diagnostic-service";
 import { BookingForm } from "@/features/service/components/booking-form";
-import { getLaptopModels } from "@/features/spare-parts/services/spare-part-service";
-import { WORKBENCH_MODEL_SLUG } from "@/features/workbench/lib/module-layout";
 
 export const metadata: Metadata = { title: "Booking Servis" };
 
 async function SignedInBooking() {
   await requireUser("/service/book");
-  const [models, issues] = await Promise.all([getLaptopModels(), getDiagnosticIssues()]);
-  const defaultModelId = models.find((model) => model.slug === WORKBENCH_MODEL_SLUG)?.id;
-  return <BookingForm models={models} issues={issues} defaultModelId={defaultModelId} />;
+  return <BookingForm issues={await getDiagnosticIssues()} />;
 }
 
 export default function ServiceBookPage() {

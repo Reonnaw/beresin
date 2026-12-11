@@ -205,7 +205,7 @@ export type Database = {
         Row: {
           id: string;
           user_id: string;
-          model_id: string;
+          model_id: string | null;
           technician_id: string | null;
           status: Database["public"]["Enums"]["booking_status"];
           service_type: Database["public"]["Enums"]["service_type"];
@@ -220,7 +220,7 @@ export type Database = {
         Insert: {
           id?: string;
           user_id: string;
-          model_id: string;
+          model_id?: string | null;
           technician_id?: string | null;
           status?: Database["public"]["Enums"]["booking_status"];
           service_type: Database["public"]["Enums"]["service_type"];
@@ -235,7 +235,7 @@ export type Database = {
         Update: {
           id?: string;
           user_id?: string;
-          model_id?: string;
+          model_id?: string | null;
           technician_id?: string | null;
           status?: Database["public"]["Enums"]["booking_status"];
           service_type?: Database["public"]["Enums"]["service_type"];

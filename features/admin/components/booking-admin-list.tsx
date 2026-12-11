@@ -38,9 +38,7 @@ function BookingRow({ booking, findings }: { booking: AdminBooking; findings: st
         </p>
       </div>
       <div className="flex flex-col gap-1 text-sm">
-        <p>
-          {booking.laptop_models.name} <span className="text-muted tabular-nums">{formatShortId(booking.id)}</span>
-        </p>
+        <p className="text-muted tabular-nums">Tiket {formatShortId(booking.id)}</p>
         <p>{findings.length > 0 ? findings.join(", ") : "Pemeriksaan menyeluruh"}</p>
         {booking.estimated_cost !== null && (
           <p className="text-muted tabular-nums">Estimasi sampai {formatRupiah(booking.estimated_cost)}</p>

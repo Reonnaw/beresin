@@ -17,15 +17,9 @@ import { MODULE_LABELS } from "@/lib/constants/modules";
 import { SERVICE_TYPE_LABELS, SERVICE_TYPES } from "@/lib/constants/service";
 import { formatCostRange, formatDuration } from "@/lib/format";
 import { useDiagnosticStore } from "@/stores/diagnostic-store";
-import type { DiagnosticIssue, LaptopModel, ServiceType } from "@/types/domain";
+import type { DiagnosticIssue, ServiceType } from "@/types/domain";
 
-type BookingFormProps = {
-  models: LaptopModel[];
-  issues: DiagnosticIssue[];
-  defaultModelId?: string;
-};
-
-export function BookingForm({ models, issues, defaultModelId }: BookingFormProps) {
+export function BookingForm({ issues }: { issues: DiagnosticIssue[] }) {
   const hydrated = usePersistHydrated(useDiagnosticStore);
   const findings = useDiagnosticStore((s) => s.findings);
   const [serviceType, setServiceType] = useState<ServiceType>("drop_off");
@@ -41,16 +35,6 @@ export function BookingForm({ models, issues, defaultModelId }: BookingFormProps
       <input type="hidden" name="issueIds" value={JSON.stringify(estimate.issues.map((i) => i.id))} />
 
       <Card className="flex flex-col gap-5 p-5">
-        <Field id="modelId" label="Seri laptop">
-          <select id="modelId" name="modelId" defaultValue={defaultModelId} required className={inputStyles}>
-            {models.map((model) => (
-              <option key={model.id} value={model.id}>
-                {model.name}
-              </option>
-            ))}
-          </select>
-        </Field>
-
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1.5 text-sm font-semibold">Metode servis</legend>
           {SERVICE_TYPES.map((type) => (
@@ -92,7 +76,7 @@ export function BookingForm({ models, issues, defaultModelId }: BookingFormProps
           </Field>
         )}
 
-        <Field id="notes" label="Catatan untuk teknisi" hint="Opsional.">
+        <Field id="notes" label="Catatan untuk teknisi" hint="Opsional. Misalnya merek dan tipe laptopmu, atau keluhan lain.">
           <textarea
             id="notes"
             name="notes"
