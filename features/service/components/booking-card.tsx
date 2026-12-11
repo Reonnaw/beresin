@@ -1,19 +1,11 @@
-import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { BookingStatusBadge } from "@/features/service/components/booking-status-badge";
 import { BookingStatusSteps } from "@/features/service/components/booking-status-steps";
 import { cn } from "@/lib/cn";
 import { MODULE_LABELS } from "@/lib/constants/modules";
-import { BOOKING_STATUS_LABELS, SERVICE_TYPE_LABELS } from "@/lib/constants/service";
+import { SERVICE_TYPE_LABELS } from "@/lib/constants/service";
 import { formatDateTime, formatRupiah, formatShortId } from "@/lib/format";
-import type { BookingStatus, DiagnosticIssue, ServiceBookingWithModel } from "@/types/domain";
-
-const STATUS_TONES = {
-  pending: "neutral",
-  confirmed: "neutral",
-  in_progress: "accent",
-  completed: "success",
-  cancelled: "danger",
-} as const satisfies Record<BookingStatus, BadgeTone>;
+import type { DiagnosticIssue, ServiceBookingWithModel } from "@/types/domain";
 
 type BookingCardProps = {
   booking: ServiceBookingWithModel;
@@ -32,7 +24,7 @@ export function BookingCard({ booking, findings, highlighted }: BookingCardProps
           <p className="text-xs text-muted tabular-nums">Tiket #{formatShortId(booking.id)}</p>
           <h2 className="font-bold tracking-tight">{booking.laptop_models.name}</h2>
         </div>
-        <Badge tone={STATUS_TONES[booking.status]}>{BOOKING_STATUS_LABELS[booking.status]}</Badge>
+        <BookingStatusBadge status={booking.status} />
       </div>
 
       <BookingStatusSteps status={booking.status} />

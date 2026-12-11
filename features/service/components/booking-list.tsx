@@ -15,10 +15,10 @@ export async function BookingList({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireUser("/service/track");
+  const user = await requireUser("/service/track");
   const [params, bookings, issues] = await Promise.all([
     searchParams,
-    getMyBookings(),
+    getMyBookings(user.id),
     getDiagnosticIssues(),
   ]);
   const justBooked = firstParam(params.booking);
