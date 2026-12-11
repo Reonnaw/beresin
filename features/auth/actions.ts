@@ -1,10 +1,12 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { signInErrorMessage, signUpErrorMessage } from "@/features/auth/lib/auth-errors";
 import { type FieldErrors, validateLogin, validateRegister } from "@/features/auth/lib/validation";
+import { getCurrentUser } from "@/features/auth/services/auth-service";
+import { homePathFor } from "@/lib/constants/roles";
+import { requestOrigin } from "@/lib/request-origin";
 import { safeAuthNextPath } from "@/lib/safe-redirect";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,16 +27,11 @@ function readForm(formData: FormData) {
   };
 }
 
-/** Origin for the confirmation link; the Origin header is missing on some same-origin requests. */
-async function requestOrigin(): Promise<string | undefined> {
-  const requestHeaders = await headers();
-  const origin = requestHeaders.get("origin");
-  if (origin) return origin;
-
-  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  if (!host) return undefined;
-  const protocol = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${protocol}://${host}`;
+/** The page the visitor came for, or their dashboard when they just opened the login page. */
+async function redirectAfterAuth(next: string): Promise<never> {
+  if (next !== "/") redirect(next);
+  const user = await getCurrentUser();
+  redirect(homePathFor(user?.role ?? "customer"));
 }
 
 export async function signIn(_: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -48,7 +45,7 @@ export async function signIn(_: AuthFormState, formData: FormData): Promise<Auth
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: signInErrorMessage(error), values };
 
-  redirect(next);
+  return redirectAfterAuth(next);
 }
 
 export async function signUp(_: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -78,7 +75,7 @@ export async function signUp(_: AuthFormState, formData: FormData): Promise<Auth
       message: "Pendaftaran diproses. Cek email kamu untuk link konfirmasi. Jika email ini sudah terdaftar, silakan masuk.",
     };
   }
-  redirect(next);
+  return redirectAfterAuth(next);
 }
 
 export async function signOut() {

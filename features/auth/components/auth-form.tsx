@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button, focusRing } from "@/components/ui/button";
 import { Field, inputStyles } from "@/components/ui/field";
 import { inlineLinkStyles } from "@/components/ui/text-link";
 import { type AuthFormState, signIn, signUp } from "@/features/auth/actions";
 import type { AuthField } from "@/features/auth/lib/validation";
+import { cn } from "@/lib/cn";
 
 type AuthFormProps = {
   mode: "login" | "register";
@@ -21,6 +22,7 @@ export function AuthForm({ mode, next, initialError }: AuthFormProps) {
     isRegister ? signUp : signIn,
     { error: initialError },
   );
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const switchHref = `${isRegister ? "/login" : "/register"}?next=${encodeURIComponent(next)}`;
   const fieldErrors = state.fieldErrors ?? {};
 
@@ -65,15 +67,26 @@ export function AuthForm({ mode, next, initialError }: AuthFormProps) {
         hint={isRegister ? "Minimal 8 karakter." : undefined}
         error={fieldErrors.password}
       >
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete={isRegister ? "new-password" : "current-password"}
-          required
-          className={inputStyles}
-          {...invalidProps("password", isRegister)}
-        />
+        <div className="relative">
+          <input
+            id="password"
+            name="password"
+            type={passwordVisible ? "text" : "password"}
+            autoComplete={isRegister ? "new-password" : "current-password"}
+            required
+            className={cn(inputStyles, "pe-28")}
+            {...invalidProps("password", isRegister)}
+          />
+          <button
+            type="button"
+            aria-controls="password"
+            aria-pressed={passwordVisible}
+            onClick={() => setPasswordVisible((visible) => !visible)}
+            className={cn("absolute inset-y-0 end-0 rounded-sm px-3 text-sm font-medium text-muted hover:text-foreground", focusRing)}
+          >
+            {passwordVisible ? "Sembunyikan" : "Lihat"}
+          </button>
+        </div>
       </Field>
 
       <div aria-live="polite">
