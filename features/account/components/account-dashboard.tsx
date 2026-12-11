@@ -7,6 +7,8 @@ import { signOut } from "@/features/auth/actions";
 import { requireUser } from "@/features/auth/services/auth-service";
 import { OrderStatusBadge } from "@/features/checkout/components/order-status-badge";
 import { getMyOrders } from "@/features/checkout/services/order-service";
+import { SiteReviewForm } from "@/features/reviews/components/site-review-form";
+import { getMySiteReview } from "@/features/reviews/services/site-review-service";
 import { BookingStatusBadge } from "@/features/service/components/booking-status-badge";
 import { getMyBookings } from "@/features/service/services/booking-service";
 import { cn } from "@/lib/cn";
@@ -68,7 +70,11 @@ function BookingRow({ booking }: { booking: ServiceBookingWithModel }) {
 
 export async function AccountDashboard() {
   const user = await requireUser("/account");
-  const [orders, bookings] = await Promise.all([getMyOrders(user.id), getMyBookings(user.id)]);
+  const [orders, bookings, siteReview] = await Promise.all([
+    getMyOrders(user.id),
+    getMyBookings(user.id),
+    getMySiteReview(user.id),
+  ]);
 
   return (
     <>
@@ -134,13 +140,27 @@ export async function AccountDashboard() {
           </section>
         </div>
 
-        <section aria-labelledby="profile-title" className="flex flex-col gap-4">
-          <h2 id="profile-title" className="text-2xl font-bold">
-            Data diri
-          </h2>
-          <p className="-mt-2 text-sm break-words text-muted">{user.email}</p>
-          <ProfileForm profile={user} />
-        </section>
+        <div className="flex flex-col gap-12">
+          <section aria-labelledby="profile-title" className="flex flex-col gap-4">
+            <h2 id="profile-title" className="text-2xl font-bold">
+              Data diri
+            </h2>
+            <p className="-mt-2 text-sm break-words text-muted">{user.email}</p>
+            <ProfileForm profile={user} />
+          </section>
+
+          {siteReview !== "unavailable" && (
+            <section id="ulasan-web" aria-labelledby="site-review-title" className="flex scroll-mt-20 flex-col gap-4">
+              <h2 id="site-review-title" className="text-2xl font-bold">
+                Ulasan tentang beresin
+              </h2>
+              {siteReview?.is_hidden && (
+                <p className="-mt-2 text-sm text-muted">Ulasanmu sedang disembunyikan admin, jadi tidak tampil di beranda.</p>
+              )}
+              <SiteReviewForm review={siteReview} />
+            </section>
+          )}
+        </div>
       </div>
     </>
   );

@@ -399,6 +399,47 @@ export type Database = {
           },
         ];
       };
+      site_reviews: {
+        Row: {
+          id: string;
+          user_id: string;
+          author_name: string;
+          rating: number;
+          comment: string;
+          is_hidden: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          author_name?: string;
+          rating: number;
+          comment: string;
+          is_hidden?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          author_name?: string;
+          rating?: number;
+          comment?: string;
+          is_hidden?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "site_reviews_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -411,6 +452,10 @@ export type Database = {
       place_order: {
         Args: { items: Json; shipping_address: string };
         Returns: string;
+      };
+      set_site_review_hidden: {
+        Args: { review: string; hidden: boolean };
+        Returns: undefined;
       };
     };
     Enums: {

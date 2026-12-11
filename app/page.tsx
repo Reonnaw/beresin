@@ -1,6 +1,7 @@
 import { ClosingSection } from "@/features/home/components/closing-section";
 import { HeroSection } from "@/features/home/components/hero-section";
 import { ModularOverviewSection } from "@/features/home/components/modular-overview-section";
+import { ReviewsSection } from "@/features/home/components/reviews-section";
 import { WorkflowSection } from "@/features/home/components/workflow-section";
 
 export default function HomePage() {
@@ -9,6 +10,7 @@ export default function HomePage() {
       <HeroSection />
       <ModularOverviewSection />
       <WorkflowSection />
+      <ReviewsSection />
       <ClosingSection />
     </main>
   );

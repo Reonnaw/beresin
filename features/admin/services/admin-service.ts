@@ -2,7 +2,7 @@ import "server-only";
 
 import { revenueSince } from "@/features/admin/lib/revenue";
 import { createClient } from "@/lib/supabase/server";
-import type { BookingStatus, OrderStatus, SparePart } from "@/types/domain";
+import type { BookingStatus, OrderStatus, SiteReview, SparePart } from "@/types/domain";
 
 // shortcut: each list shows its newest rows only; add paging once a shop passes this many open rows.
 const LIST_LIMIT = 100;
@@ -36,6 +36,18 @@ export async function getAdminParts(): Promise<SparePart[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("spare_parts").select("*").order("stock").order("name");
   if (error) throw new Error(`Gagal memuat stok: ${error.message}`);
+  return data;
+}
+
+/** Reviews of the site, hidden ones included. */
+export async function getAdminSiteReviews(): Promise<SiteReview[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_reviews")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(LIST_LIMIT);
+  if (error) throw new Error(`Gagal memuat ulasan: ${error.message}`);
   return data;
 }
 

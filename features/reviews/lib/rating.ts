@@ -1,5 +1,6 @@
 export const MAX_RATING = 5;
 export const MAX_COMMENT_LENGTH = 1000;
+export const MAX_SITE_COMMENT_LENGTH = 500;
 
 export type RatingSummary = {
   count: number;
@@ -36,4 +37,18 @@ export function parseReviewInput(
     return { error: `Ulasan maksimal ${MAX_COMMENT_LENGTH} karakter.` };
   }
   return { rating: stars, comment: text || null };
+}
+
+/** Same as a part review, but stars alone say nothing about the site, so the comment is required. */
+export function parseSiteReviewInput(
+  rating: unknown,
+  comment: unknown,
+): { rating: number; comment: string } | { error: string } {
+  const input = parseReviewInput(rating, comment);
+  if ("error" in input) return input;
+  if (!input.comment) return { error: "Tulis ceritamu dulu, satu kalimat juga cukup." };
+  if (input.comment.length > MAX_SITE_COMMENT_LENGTH) {
+    return { error: `Ulasan maksimal ${MAX_SITE_COMMENT_LENGTH} karakter.` };
+  }
+  return { rating: input.rating, comment: input.comment };
 }

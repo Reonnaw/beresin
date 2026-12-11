@@ -1,9 +1,10 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 
 import { getCurrentUser } from "@/features/auth/services/auth-service";
-import { parseReviewInput } from "@/features/reviews/lib/rating";
+import { parseReviewInput, parseSiteReviewInput } from "@/features/reviews/lib/rating";
+import { SITE_REVIEWS_TAG } from "@/features/reviews/services/site-review-service";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/uuid";
 
@@ -45,6 +46,32 @@ export async function saveReview(_: ReviewFormState, formData: FormData): Promis
     }
   }
 
+  refresh();
+  return { saved: true };
+}
+
+/** Creates or edits the user's one review of beresin itself. */
+export async function saveSiteReview(_: ReviewFormState, formData: FormData): Promise<ReviewFormState> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "Sesi berakhir. Silakan masuk lagi." };
+
+  const input = parseSiteReviewInput(formData.get("rating"), formData.get("comment"));
+  if ("error" in input) return input;
+
+  const supabase = await createClient();
+  const { data: updated, error: updateError } = await supabase
+    .from("site_reviews")
+    .update(input)
+    .eq("user_id", user.id)
+    .select("id");
+  if (updateError) return { error: "Ulasan gagal disimpan. Coba lagi." };
+
+  if (updated.length === 0) {
+    const { error } = await supabase.from("site_reviews").insert({ ...input, user_id: user.id });
+    if (error) return { error: "Ulasan gagal disimpan. Coba lagi." };
+  }
+
+  updateTag(SITE_REVIEWS_TAG);
   refresh();
   return { saved: true };
 }

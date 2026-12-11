@@ -1,10 +1,11 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 
 import { parsePartInput } from "@/features/admin/lib/part-input";
 import { BOOKING_FLOW, ORDER_FLOW, statusesBefore } from "@/features/admin/lib/status-flow";
 import { requireAdmin } from "@/features/auth/services/auth-service";
+import { SITE_REVIEWS_TAG } from "@/features/reviews/services/site-review-service";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/uuid";
 import type { BookingStatus, OrderStatus } from "@/types/domain";
@@ -66,4 +67,20 @@ export async function updatePart(_: AdminFormState, formData: FormData): Promise
   if (error) return { error: FAILED };
   refresh();
   return data.length === 0 ? { error: MOVED } : { saved: true };
+}
+
+export async function setSiteReviewHidden(_: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  await requireAdmin("/admin/reviews");
+  const id = formData.get("id");
+  if (!isUuid(id)) return { error: "Ulasan tidak valid." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_site_review_hidden", {
+    review: id,
+    hidden: formData.get("status") === "hidden",
+  });
+  if (error) return { error: FAILED };
+  updateTag(SITE_REVIEWS_TAG);
+  refresh();
+  return { saved: true };
 }

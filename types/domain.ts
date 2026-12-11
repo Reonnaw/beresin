@@ -16,6 +16,7 @@ export type ServiceBooking = Tables<"service_bookings">;
 export type Order = Tables<"orders">;
 export type OrderItem = Tables<"order_items">;
 export type PartReview = Tables<"part_reviews">;
+export type SiteReview = Tables<"site_reviews">;
 
 export type LaptopModelWithComponents = LaptopModel & {
   laptop_components: LaptopComponent[];

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { parseReviewInput, summarizeRatings } from "./rating.ts";
+import { parseReviewInput, parseSiteReviewInput, summarizeRatings } from "./rating.ts";
 
 test("summary averages to one decimal and counts each star", () => {
   const summary = summarizeRatings([5, 4, 4, 1]);
@@ -24,4 +24,10 @@ test("rating must be a whole number from 1 to 5", () => {
 test("blank comment becomes null and long comment is rejected", () => {
   assert.deepEqual(parseReviewInput("5", "   "), { rating: 5, comment: null });
   assert.ok("error" in parseReviewInput("5", "x".repeat(1001)));
+});
+
+test("a site review needs a comment of at most 500 characters", () => {
+  assert.deepEqual(parseSiteReviewInput("5", " Mudah "), { rating: 5, comment: "Mudah" });
+  for (const bad of ["", "   ", null, "x".repeat(501)]) assert.ok("error" in parseSiteReviewInput("5", bad));
+  assert.ok("error" in parseSiteReviewInput("0", "Mudah"));
 });

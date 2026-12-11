@@ -9,6 +9,7 @@ const ADMIN_NAV = [
   { href: "/admin/orders", label: "Pesanan" },
   { href: "/admin/bookings", label: "Servis" },
   { href: "/admin/parts", label: "Stok" },
+  { href: "/admin/reviews", label: "Ulasan" },
 ] as const;
 
 /** Navigation only. Layouts do not re-render between pages, so every admin page checks the role itself. */
