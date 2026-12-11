@@ -51,7 +51,7 @@ function StageCamera({ orbit }: { orbit: boolean }) {
   );
 }
 
-export default function HeroLaptopScene() {
+export default function HeroLaptopScene({ onReady }: { onReady: () => void }) {
   const model = useShowcaseModel();
   const [modelReady, setModelReady] = useState(false);
   const [selected, setSelected] = useState<FloatingModule | null>(null);
@@ -64,7 +64,7 @@ export default function HeroLaptopScene() {
 
   return (
     <div className="relative h-full">
-      <Canvas camera={{ fov: 36 }} dpr={[1, 1.75]} onPointerMissed={() => setSelected(null)}>
+      <Canvas camera={{ fov: 36 }} dpr={[1, 1.75]} onCreated={onReady} onPointerMissed={() => setSelected(null)}>
         <SceneLights />
         <StageCamera orbit={finePointer} />
 

@@ -15,7 +15,7 @@ function BenchGrid() {
   return <gridHelper args={[12, 24, palette.gridMajor, palette.grid]} position-y={-0.001} />;
 }
 
-export default function WorkbenchScene() {
+export default function WorkbenchScene({ onReady }: { onReady: () => void }) {
   const selectModule = useWorkbenchStore((s) => s.selectModule);
 
   return (
@@ -23,6 +23,7 @@ export default function WorkbenchScene() {
       <Canvas
         camera={{ position: [4.6, 4, 5.6], fov: 40 }}
         dpr={[1, 2]}
+        onCreated={onReady}
         onPointerMissed={() => selectModule(null)}
       >
         <SceneLights />
