@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { BrandLink } from "@/components/layout/brand-link";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
+import { Wordmark } from "@/components/layout/wordmark";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { focusRing } from "@/components/ui/button";
 import { scrollMotion } from "@/components/ui/motion";
@@ -43,7 +44,7 @@ export function SiteFooter() {
         aria-hidden
         className="rise -mb-[0.08em] text-center font-display text-[24vw] leading-none font-extrabold tracking-tighter select-none"
       >
-        beresin<span className="text-accent">.</span>
+        <Wordmark />
       </p>
     </footer>
   );

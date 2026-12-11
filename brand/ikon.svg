@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="beresin">
+  <rect width="96" height="96" rx="20" fill="#14171f"/>
+  <g transform="translate(22.5 20)">
+    <path fill="#f4f1ea" d="M0 0h14v16h20a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H0z"/>
+    <rect x="22" y="28" width="30" height="16" rx="1" fill="#f06a3b"/>
+  </g>
+</svg>

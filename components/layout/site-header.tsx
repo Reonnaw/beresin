@@ -9,7 +9,7 @@ import { CartLink } from "@/features/cart/components/cart-link";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface/85 backdrop-blur-md">
-      <div className="flex w-full flex-wrap items-center gap-x-6 px-5">
+      <div className="flex w-full flex-wrap items-center gap-x-4 px-5 md:gap-x-6">
         <div className="flex h-14 items-center">
           <BrandLink />
         </div>

@@ -92,6 +92,10 @@ proxy.ts                   Refresh session Supabase di setiap request
 
 Foto di `features/spare-parts/photos/` berasal dari Wikimedia Commons dan sudah dipotong ke rasio 4:3. Penulis, lisensi, dan tautan aslinya ada di `features/spare-parts/data/part-photos.ts` dan tampil di halaman detail. Foto berlisensi CC BY-SA tetap berlisensi sama setelah dipotong.
 
+## Logo
+
+Huruf b-nya adalah slot di laptop, dan kartu oranye adalah modul yang sedang didorong masuk. Di website logo digambar oleh `components/layout/wordmark.tsx`. Untuk laporan atau slide, pakai file di `brand/`: `logo.svg` untuk latar terang, `logo-gelap.svg` untuk latar gelap, dan `ikon.svg` untuk simbolnya saja.
+
 ## Tema
 
 Light dan dark mode memakai CSS custom properties di `app/globals.css`, dipilih lewat `<html data-theme>`.
