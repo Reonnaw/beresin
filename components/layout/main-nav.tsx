@@ -7,16 +7,30 @@ import { NAV_ITEMS } from "@/components/layout/nav-items";
 import { focusRing } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
-/** Pathname is request data, so the header renders <NavLinks pathname={null} /> until it resolves. */
-export function MainNav() {
-  return <NavLinks pathname={usePathname()} />;
+type NavLinksProps = {
+  items?: readonly { href: string; label: string }[];
+  label?: string;
+};
+
+/** Pathname is request data, so layouts render <NavLinks pathname={null} /> until it resolves. */
+export function MainNav(props: NavLinksProps) {
+  return <NavLinks pathname={usePathname()} {...props} />;
 }
 
-export function NavLinks({ pathname }: { pathname: string | null }) {
+export function NavLinks({
+  pathname,
+  items = NAV_ITEMS,
+  label: navLabel = "Navigasi utama",
+}: NavLinksProps & { pathname: string | null }) {
+  // The longest match wins, so /admin is not also lit on /admin/orders.
+  const current = items
+    .filter(({ href }) => pathname === href || pathname?.startsWith(`${href}/`))
+    .toSorted((a, b) => b.href.length - a.href.length)[0]?.href;
+
   return (
-    <nav aria-label="Navigasi utama" className="flex min-w-0 items-center gap-1 overflow-x-auto">
-      {NAV_ITEMS.map(({ href, label }) => {
-        const active = !!pathname?.startsWith(href);
+    <nav aria-label={navLabel} className="flex min-w-0 items-center gap-1 overflow-x-auto">
+      {items.map(({ href, label }) => {
+        const active = href === current;
         return (
           <Link
             key={href}

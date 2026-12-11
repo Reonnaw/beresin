@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 
-const LOW_STOCK = 5;
+/** At or below this the catalog shows "Sisa n" and the admin queue lists the part. */
+export const LOW_STOCK = 5;
 
 export function StockBadge({ stock }: { stock: number }) {
   if (stock <= 0) return <Badge tone="danger">Stok habis</Badge>;
