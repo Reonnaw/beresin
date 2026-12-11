@@ -278,6 +278,7 @@ export type Database = {
           status: Database["public"]["Enums"]["order_status"];
           total_amount: number;
           shipping_address: string;
+          paid_at: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -287,6 +288,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["order_status"];
           total_amount: number;
           shipping_address: string;
+          paid_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -296,6 +298,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["order_status"];
           total_amount?: number;
           shipping_address?: string;
+          paid_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };

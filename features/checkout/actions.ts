@@ -29,5 +29,6 @@ export async function placeOrder(_: CheckoutState, formData: FormData): Promise<
     const known = error.code === "P0001" || error.code === "28000";
     return { error: known ? error.message : "Pesanan gagal dibuat. Coba beberapa saat lagi." };
   }
-  redirect(`/checkout/success?order=${orderId}`);
+  // ?new empties the cart now that the order exists.
+  redirect(`/account/orders/${orderId}?new=1`);
 }
