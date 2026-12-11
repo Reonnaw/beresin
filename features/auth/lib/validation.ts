@@ -15,6 +15,13 @@ function checkEmail(email: string): string | undefined {
   return undefined;
 }
 
+function checkNewPassword(password: string): string | undefined {
+  if (!password) return "Kata sandi wajib diisi.";
+  if (password.length < MIN_PASSWORD_LENGTH) return `Kata sandi minimal ${MIN_PASSWORD_LENGTH} karakter.`;
+  if (password.length > MAX_PASSWORD_LENGTH) return `Kata sandi maksimal ${MAX_PASSWORD_LENGTH} karakter.`;
+  return undefined;
+}
+
 function compact(errors: FieldErrors): FieldErrors {
   return Object.fromEntries(Object.entries(errors).filter(([, message]) => message)) as FieldErrors;
 }
@@ -28,14 +35,13 @@ export function validateLogin(input: { email: string; password: string }): Field
 }
 
 export function validateRegister(input: { fullName: string; email: string; password: string }): FieldErrors {
-  let password: string | undefined;
-  if (!input.password) password = "Kata sandi wajib diisi.";
-  else if (input.password.length < MIN_PASSWORD_LENGTH) password = `Kata sandi minimal ${MIN_PASSWORD_LENGTH} karakter.`;
-  else if (input.password.length > MAX_PASSWORD_LENGTH) password = `Kata sandi maksimal ${MAX_PASSWORD_LENGTH} karakter.`;
-
   let fullName: string | undefined;
   if (!input.fullName) fullName = "Nama lengkap wajib diisi.";
   else if (input.fullName.length > MAX_NAME_LENGTH) fullName = `Nama maksimal ${MAX_NAME_LENGTH} karakter.`;
 
-  return compact({ fullName, email: checkEmail(input.email), password });
+  return compact({ fullName, email: checkEmail(input.email), password: checkNewPassword(input.password) });
 }
+
+export const validateResetRequest = (email: string): FieldErrors => compact({ email: checkEmail(email) });
+
+export const validateNewPassword = (password: string): FieldErrors => compact({ password: checkNewPassword(password) });

@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 
-import { Button, focusRing } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Field, inputStyles } from "@/components/ui/field";
 import { inlineLinkStyles } from "@/components/ui/text-link";
 import { type AuthFormState, signIn, signUp } from "@/features/auth/actions";
+import { PasswordInput } from "@/features/auth/components/password-input";
 import type { AuthField } from "@/features/auth/lib/validation";
 import { cn } from "@/lib/cn";
 
@@ -22,7 +23,6 @@ export function AuthForm({ mode, next, initialError }: AuthFormProps) {
     isRegister ? signUp : signIn,
     { error: initialError },
   );
-  const [passwordVisible, setPasswordVisible] = useState(false);
   const switchHref = `${isRegister ? "/login" : "/register"}?next=${encodeURIComponent(next)}`;
   const fieldErrors = state.fieldErrors ?? {};
 
@@ -67,27 +67,17 @@ export function AuthForm({ mode, next, initialError }: AuthFormProps) {
         hint={isRegister ? "Minimal 8 karakter." : undefined}
         error={fieldErrors.password}
       >
-        <div className="relative">
-          <input
-            id="password"
-            name="password"
-            type={passwordVisible ? "text" : "password"}
-            autoComplete={isRegister ? "new-password" : "current-password"}
-            required
-            className={cn(inputStyles, "pe-28")}
-            {...invalidProps("password", isRegister)}
-          />
-          <button
-            type="button"
-            aria-controls="password"
-            aria-pressed={passwordVisible}
-            onClick={() => setPasswordVisible((visible) => !visible)}
-            className={cn("absolute inset-y-0 end-0 rounded-sm px-3 text-sm font-medium text-muted hover:text-foreground", focusRing)}
-          >
-            {passwordVisible ? "Sembunyikan" : "Lihat"}
-          </button>
-        </div>
+        <PasswordInput
+          autoComplete={isRegister ? "new-password" : "current-password"}
+          {...invalidProps("password", isRegister)}
+        />
       </Field>
+
+      {!isRegister && (
+        <Link href="/forgot-password" className={cn(inlineLinkStyles, "self-start text-sm")}>
+          Lupa kata sandi?
+        </Link>
+      )}
 
       <div aria-live="polite">
         {state.error && <p className="text-sm text-danger">{state.error}</p>}

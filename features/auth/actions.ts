@@ -2,8 +2,19 @@
 
 import { redirect } from "next/navigation";
 
-import { signInErrorMessage, signUpErrorMessage } from "@/features/auth/lib/auth-errors";
-import { type FieldErrors, validateLogin, validateRegister } from "@/features/auth/lib/validation";
+import {
+  resetRequestErrorMessage,
+  signInErrorMessage,
+  signUpErrorMessage,
+  updatePasswordErrorMessage,
+} from "@/features/auth/lib/auth-errors";
+import {
+  type FieldErrors,
+  validateLogin,
+  validateNewPassword,
+  validateRegister,
+  validateResetRequest,
+} from "@/features/auth/lib/validation";
 import { getCurrentUser } from "@/features/auth/services/auth-service";
 import { homePathFor } from "@/lib/constants/roles";
 import { requestOrigin } from "@/lib/request-origin";
@@ -76,6 +87,53 @@ export async function signUp(_: AuthFormState, formData: FormData): Promise<Auth
     };
   }
   return redirectAfterAuth(next);
+}
+
+/** Emails a one-time link. The answer is the same whether or not the address has an account. */
+export async function requestPasswordReset(_: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const { email } = readForm(formData);
+  const values = { email };
+
+  const fieldErrors = validateResetRequest(email);
+  if (Object.keys(fieldErrors).length > 0) return { fieldErrors, values };
+
+  const origin = await requestOrigin();
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: origin ? `${origin}/auth/callback?next=/reset-password` : undefined,
+  });
+  if (error) {
+    console.error(`Link reset kata sandi tidak terkirim: ${error.code ?? error.status}`);
+    const message = resetRequestErrorMessage(error);
+    if (message) return { error: message, values };
+  }
+  return {
+    message:
+      "Kalau email ini terdaftar, linknya sudah dikirim. Buka di browser ini juga. Belum masuk? Cek folder spam, atau coba lagi satu menit lagi.",
+    values,
+  };
+}
+
+/** Sets a new password for the user the emailed link signed in. */
+export async function updatePassword(_: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  if (!(await getCurrentUser())) redirect("/forgot-password?error=link");
+
+  const { password } = readForm(formData);
+  const fieldErrors = validateNewPassword(password);
+  if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: updatePasswordErrorMessage(error) };
+
+  // Whoever knew the old password may still be signed in somewhere else.
+  const { error: signOutError } = await supabase.auth.signOut({ scope: "others" });
+  if (signOutError) console.error(`Sesi lain gagal dikeluarkan: ${signOutError.code ?? signOutError.status}`);
+  return {
+    message: signOutError
+      ? "Kata sandi sudah diganti."
+      : "Kata sandi sudah diganti, dan perangkat lain sudah dikeluarkan dari akunmu.",
+  };
 }
 
 export async function signOut() {

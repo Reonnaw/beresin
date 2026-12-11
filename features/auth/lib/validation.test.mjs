@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { signInErrorMessage, signUpErrorMessage } from "./auth-errors.ts";
-import { validateLogin, validateRegister } from "./validation.ts";
+import { resetRequestErrorMessage, signInErrorMessage, signUpErrorMessage } from "./auth-errors.ts";
+import { validateLogin, validateRegister, validateNewPassword, validateResetRequest } from "./validation.ts";
 
 test("login requires an email in a valid format and a password", () => {
   assert.deepEqual(validateLogin({ email: "a@b.co", password: "x" }), {});
@@ -47,4 +47,18 @@ test("sign-up errors map to Indonesian", () => {
   assert.match(signUpErrorMessage({ code: "over_email_send_rate_limit" }), /Terlalu banyak/);
   assert.match(signUpErrorMessage({ code: "signup_disabled" }), /ditutup/);
   assert.match(signUpErrorMessage({ code: "unknown", status: 400 }), /Pendaftaran gagal/);
+});
+
+test("a new password follows the same rules as registration", () => {
+  assert.match(validateNewPassword("").password ?? "", /wajib/);
+  assert.match(validateNewPassword("1234567").password ?? "", /minimal 8/);
+  assert.match(validateNewPassword("a".repeat(73)).password ?? "", /maksimal 72/);
+  assert.deepEqual(validateNewPassword("12345678"), {});
+  assert.match(validateResetRequest("bukan-email").email ?? "", /tidak valid/);
+});
+
+test("a reset request only reports an outage, never anything about the address", () => {
+  assert.match(resetRequestErrorMessage({ status: 503 }) ?? "", /tidak dapat dihubungi/);
+  assert.equal(resetRequestErrorMessage({ code: "over_email_send_rate_limit", status: 429 }), null);
+  assert.equal(resetRequestErrorMessage({ code: "user_not_found", status: 404 }), null);
 });

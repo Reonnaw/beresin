@@ -2,6 +2,7 @@
 export type AuthErrorLike = { code?: string; status?: number };
 
 const RATE_LIMITED = "Terlalu banyak percobaan. Tunggu beberapa saat, lalu coba lagi.";
+const WEAK_PASSWORD = "Kata sandi terlalu mudah ditebak. Gunakan kombinasi yang lebih panjang atau unik.";
 const UNAVAILABLE = "Layanan akun sedang tidak dapat dihubungi. Coba lagi sebentar lagi.";
 
 // status 0 is how supabase-js reports a failed network request.
@@ -28,7 +29,7 @@ export function signUpErrorMessage(error: AuthErrorLike): string {
     case "email_exists":
       return "Email ini sudah terdaftar. Silakan masuk.";
     case "weak_password":
-      return "Kata sandi terlalu mudah ditebak. Gunakan kombinasi yang lebih panjang atau unik.";
+      return WEAK_PASSWORD;
     case "email_address_invalid":
       return "Alamat email ini tidak dapat digunakan.";
     case "signup_disabled":
@@ -39,4 +40,25 @@ export function signUpErrorMessage(error: AuthErrorLike): string {
     default:
       return isUnavailable(error) ? UNAVAILABLE : "Pendaftaran gagal. Periksa data kamu, lalu coba lagi.";
   }
+}
+
+export function updatePasswordErrorMessage(error: AuthErrorLike): string {
+  switch (error.code) {
+    case "same_password":
+      return "Kata sandi baru harus berbeda dari yang lama.";
+    case "weak_password":
+      return WEAK_PASSWORD;
+    case "over_request_rate_limit":
+      return RATE_LIMITED;
+    default:
+      return isUnavailable(error) ? UNAVAILABLE : "Kata sandi gagal disimpan. Minta link baru, lalu coba lagi.";
+  }
+}
+
+/**
+ * Only for an outage. Every other failure, such as a second request within a minute, happens just for
+ * registered addresses, so showing it would tell a stranger who has an account.
+ */
+export function resetRequestErrorMessage(error: AuthErrorLike): string | null {
+  return isUnavailable(error) ? UNAVAILABLE : null;
 }
