@@ -15,11 +15,11 @@ import type { SparePartWithRatings } from "@/types/domain";
 
 type SparePartCardProps = {
   part: SparePartWithRatings;
-  /** True for cards visible without scrolling, whose photos should not wait for lazy loading. */
-  aboveFold?: boolean;
+  /** True for the first card, whose photo is the largest thing on the opening screen. */
+  first?: boolean;
 };
 
-export function SparePartCard({ part, aboveFold = false }: SparePartCardProps) {
+export function SparePartCard({ part, first = false }: SparePartCardProps) {
   const photo = PART_PHOTOS[part.sku];
   return (
     <Card className="relative flex w-full flex-col gap-3 overflow-hidden p-4 transition-colors hover:border-accent-secondary">
@@ -29,8 +29,9 @@ export function SparePartCard({ part, aboveFold = false }: SparePartCardProps) {
             src={photo.image}
             // The card's heading already names the part.
             alt=""
-            sizes="(min-width: 1280px) 290px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            loading={aboveFold ? "eager" : "lazy"}
+            sizes="(min-width: 1280px) 290px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, calc(100vw - 42px)"
+            loading={first ? "eager" : "lazy"}
+            fetchPriority={first ? "high" : undefined}
             className="size-full object-cover"
           />
         )}
