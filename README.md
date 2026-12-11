@@ -128,6 +128,8 @@ Mode `pin` dipakai untuk section tinggi dengan isi `sticky`. Tanpa JavaScript at
 
 ## Performa
 
+Function Vercel dijalankan di Singapura (`vercel.json`) karena database Supabase-nya di sana. Kalau project Supabase pindah region, ubah juga di sini.
+
 Mesin 3D baru diunduh saat pengunjung pertama kali menyentuh, scroll, atau menggerakkan mouse (`hooks/use-interacted.ts`). Sebelum itu tampil gambar diam dari `features/home/stills/` dan `features/workbench/stills/`. Kalau tampilan awal scene berubah, ambil ulang gambarnya.
 
 ## Konvensi
