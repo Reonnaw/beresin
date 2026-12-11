@@ -35,9 +35,9 @@ export async function SparePartCatalog({
         </EmptyState>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {parts.map((part) => (
+          {parts.map((part, index) => (
             <li key={part.id} {...scrollMotion("enter", 0.3)} className="rise flex">
-              <SparePartCard part={part} />
+              <SparePartCard part={part} aboveFold={index < 4} />
             </li>
           ))}
         </ul>

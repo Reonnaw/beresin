@@ -1,13 +1,16 @@
+import Image from "next/image";
 import { notFound } from "next/navigation";
 
 import { focusRing } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { inlineLinkStyles } from "@/components/ui/text-link";
 import { AddToCartButton } from "@/features/cart/components/add-to-cart-button";
 import { toCartProduct } from "@/features/cart/lib/cart";
 import { getDiagnosticIssues } from "@/features/diagnostic/services/diagnostic-service";
 import { RatingLine } from "@/features/reviews/components/rating-line";
 import { ReviewSection } from "@/features/reviews/components/review-section";
 import { StockBadge } from "@/features/spare-parts/components/stock-badge";
+import { PART_PHOTOS } from "@/features/spare-parts/data/part-photos";
 import { getSparePartBySku } from "@/features/spare-parts/services/spare-part-service";
 import { cn } from "@/lib/cn";
 import { MODULE_LABELS } from "@/lib/constants/modules";
@@ -18,6 +21,7 @@ export async function SparePartDetail({ params }: { params: Promise<{ sku: strin
   const [part, issues] = await Promise.all([getSparePartBySku(sku), getDiagnosticIssues()]);
   if (!part) notFound();
 
+  const photo = PART_PHOTOS[part.sku];
   const fixes = issues.filter((issue) => issue.module_type === part.module_type);
 
   return (
@@ -34,6 +38,26 @@ export async function SparePartDetail({ params }: { params: Promise<{ sku: strin
             </a>
             {part.description && <p className="max-w-2xl text-muted">{part.description}</p>}
           </div>
+
+          {photo && (
+            <figure className="flex max-w-xl flex-col gap-2">
+              <Image
+                src={photo.image}
+                alt={photo.alt}
+                sizes="(min-width: 640px) 576px, 100vw"
+                loading="eager"
+                fetchPriority="high"
+                className="aspect-4/3 w-full rounded-md border border-border object-cover"
+              />
+              <figcaption className="text-xs text-muted">
+                Foto ilustrasi, barang yang dikirim bisa berbeda tampilan. Foto:{" "}
+                <a href={photo.source} className={inlineLinkStyles}>
+                  {photo.author}
+                </a>
+                , {photo.license}, dipotong.
+              </figcaption>
+            </figure>
+          )}
 
           <dl className="grid max-w-lg grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-t border-border pt-4 text-sm">
             <dt className="text-muted">Modul</dt>

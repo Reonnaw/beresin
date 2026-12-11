@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { focusRing } from "@/components/ui/button";
@@ -6,14 +7,34 @@ import { AddToCartButton } from "@/features/cart/components/add-to-cart-button";
 import { toCartProduct } from "@/features/cart/lib/cart";
 import { RatingLine } from "@/features/reviews/components/rating-line";
 import { StockBadge } from "@/features/spare-parts/components/stock-badge";
+import { PART_PHOTOS } from "@/features/spare-parts/data/part-photos";
 import { MODULE_LABELS } from "@/lib/constants/modules";
 import { cn } from "@/lib/cn";
 import { formatRupiah } from "@/lib/format";
 import type { SparePartWithRatings } from "@/types/domain";
 
-export function SparePartCard({ part }: { part: SparePartWithRatings }) {
+type SparePartCardProps = {
+  part: SparePartWithRatings;
+  /** True for cards visible without scrolling, whose photos should not wait for lazy loading. */
+  aboveFold?: boolean;
+};
+
+export function SparePartCard({ part, aboveFold = false }: SparePartCardProps) {
+  const photo = PART_PHOTOS[part.sku];
   return (
-    <Card className="relative flex w-full flex-col gap-3 p-4 transition-colors hover:border-accent-secondary">
+    <Card className="relative flex w-full flex-col gap-3 overflow-hidden p-4 transition-colors hover:border-accent-secondary">
+      <div className="-mx-4 -mt-4 aspect-4/3 border-b border-border bg-surface-muted">
+        {photo && (
+          <Image
+            src={photo.image}
+            // The card's heading already names the part.
+            alt=""
+            sizes="(min-width: 1280px) 290px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            loading={aboveFold ? "eager" : "lazy"}
+            className="size-full object-cover"
+          />
+        )}
+      </div>
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-medium text-muted">
           {MODULE_LABELS[part.module_type]}
