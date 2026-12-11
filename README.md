@@ -20,9 +20,17 @@ Jalankan skema lalu data contoh di project Supabase, lewat SQL Editor atau Supab
 1. `supabase/migrations/20261121000000_init_schema.sql`: enum, tabel, trigger, RLS, dan fungsi `place_order`.
 2. `supabase/migrations/20261121000001_grant_api_roles.sql`: hak akses tabel untuk role `anon` dan `authenticated`.
 3. `supabase/migrations/20261207000000_part_reviews.sql`: tabel `part_reviews` untuk rating dan ulasan. Hanya pembeli dengan pesanan yang tidak dibatalkan yang bisa mengulas, satu ulasan per part.
-4. `supabase/seed.sql`: dua seri laptop, daftar kerusakan, dan katalog spare part.
+4. `supabase/migrations/20261211000000_customer_admin_roles.sql`: dua role, `customer` (bawaan) dan `admin`. Admin boleh mengubah status, harga, dan stok.
+5. `supabase/migrations/20261211000001_order_status.sql`: waktu bayar, dan stok kembali saat pesanan dibatalkan.
+6. `supabase/migrations/20261211000002_site_reviews.sql`: ulasan tentang website, satu per akun.
+7. `supabase/seed.sql`: dua seri laptop, daftar kerusakan, dan katalog spare part.
 
-Dengan CLI yang sudah di-link: `supabase db push`, lalu jalankan `seed.sql`. Untuk menjadikan akun teknisi atau admin, ubah `profiles.role` dari dashboard.
+Dengan CLI yang sudah di-link: `supabase db push`, lalu jalankan `seed.sql`. Semua akun baru adalah customer. Untuk menjadikan akun admin, daftar lewat website, lalu jalankan di SQL Editor:
+
+```sql
+update public.profiles set role = 'admin'
+where id = (select id from auth.users where email = 'email-admin@contoh.com');
+```
 
 ## Halaman
 
@@ -36,7 +44,11 @@ Dengan CLI yang sudah di-link: `supabase db push`, lalu jalankan `seed.sql`. Unt
 | `/checkout` | Checkout; pesanan dibuat oleh `place_order` |
 | `/service/book` | Booking servis berisi hasil diagnosis Workbench |
 | `/service/track` | Status tiket servis |
-| `/login`, `/register` | Autentikasi email Supabase |
+| `/login`, `/register` | Autentikasi email Supabase; customer diarahkan ke `/account`, admin ke `/admin` |
+| `/account` | Dashboard customer: pesanan, tiket servis, data diri, ulasan tentang website |
+| `/account/orders/[id]` | Detail dan status satu pesanan |
+| `/admin` | Dashboard admin: pesanan siap kirim, jadwal yang perlu dikonfirmasi, stok menipis, pemasukan 14 hari |
+| `/admin/orders`, `/admin/bookings`, `/admin/parts`, `/admin/reviews` | Kelola pesanan, servis, harga dan stok, ulasan website. Selain admin mendapat 404 |
 
 | Script | Fungsi |
 | --- | --- |
@@ -56,7 +68,7 @@ components/layout/         Shell aplikasi: header, footer, navigasi, page header
 components/theme/          Tema terang/gelap: token, script anti-flash, provider, switcher
 components/three/          Pencahayaan 3D bersama untuk semua kanvas
 features/<domain>/
-  components/              Komponen fitur (home, workbench, diagnostic, spare-parts, reviews, cart, checkout, service, auth)
+  components/              Komponen fitur (home, workbench, diagnostic, spare-parts, reviews, cart, checkout, service, auth, account, admin)
   components/three/        Objek 3D prosedural (beranda: pedestal, lantai grid, laptop, part melayang)
   data/                    Konten statis beranda
   services/                Query Supabase sisi server (server-only)
@@ -69,6 +81,10 @@ types/                     Tipe skema Supabase dan tipe domain
 supabase/                  Migrasi SQL dan seed
 proxy.ts                   Refresh session Supabase di setiap request
 ```
+
+## Foto spare part
+
+Foto di `features/spare-parts/photos/` berasal dari Wikimedia Commons dan sudah dipotong ke rasio 4:3. Penulis, lisensi, dan tautan aslinya ada di `features/spare-parts/data/part-photos.ts` dan tampil di halaman detail. Foto berlisensi CC BY-SA tetap berlisensi sama setelah dipotong.
 
 ## Tema
 
