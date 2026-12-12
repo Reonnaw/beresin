@@ -84,6 +84,8 @@ export const HOME_MODULES = {
 type WorkflowStep = {
   title: string;
   description: string;
+  /** A glimpse of what the visitor sees at this step; issue names and prices mirror supabase/seed.sql. */
+  preview: readonly string[];
   link: { label: string; href: string };
 };
 
@@ -92,18 +94,21 @@ export const WORKFLOW_STEPS = [
     title: "Bongkar modelnya",
     description:
       "Putar laptop, geser explode view, dan klik modul untuk melihat letaknya di dalam chassis.",
+    preview: ["Panel Layar", "Input Deck", "Battery Pack", "Kipas & Heatsink", "dan 4 modul lainnya"],
     link: { label: "Buka workbench", href: "/workbench" },
   },
   {
     title: "Centang gejalanya",
     description:
       "Pilih gejala per modul. Rentang biaya dan lama pengerjaan langsung dihitung dari daftar kerusakan.",
+    preview: ["Panel layar retak", "Baterai drop", "Estimasi Rp1.850.000 – Rp3.400.000"],
     link: { label: "Mulai diagnosis", href: "/workbench" },
   },
   {
     title: "Ganti sendiri atau serahkan",
     description:
       "Pesan spare part yang kompatibel, atau kirim hasil diagnosis ke teknisi lewat booking servis.",
+    preview: ["Pesan part yang cocok", "atau booking teknisi", "Pantau statusnya di Lacak Servis"],
     link: { label: "Booking servis", href: "/service/book" },
   },
 ] as const satisfies readonly WorkflowStep[];
