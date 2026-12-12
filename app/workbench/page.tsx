@@ -16,9 +16,6 @@ export default function WorkbenchPage() {
     <main className="grid flex-1 lg:h-[calc(100dvh-3.5rem)] lg:grid-cols-[minmax(0,1fr)_360px]">
       <section aria-label="Kanvas 3D laptop modular" className="relative h-[55vh] min-h-[360px] lg:h-full">
         <WorkbenchCanvas />
-        <p className="pointer-events-none absolute bottom-3 left-4 text-xs text-muted">
-          Seret untuk memutar, scroll untuk zoom, klik bagian untuk detailnya.
-        </p>
       </section>
       {/* Search params are request data, so they resolve inside Suspense. */}
       <Suspense>

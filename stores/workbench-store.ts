@@ -9,10 +9,13 @@ type WorkbenchState = {
   selectedModule: ModuleType | null;
   /** Name tags floating over each part on the canvas. */
   showLabels: boolean;
+  /** Bumped to put the camera back on the default shot. */
+  view: number;
   setExplode: (value: number) => void;
   toggleModule: (module: ModuleType) => void;
   selectModule: (module: ModuleType | null) => void;
   toggleLabels: () => void;
+  resetView: () => void;
   reset: () => void;
 };
 
@@ -25,6 +28,7 @@ const initialState = {
 
 export const useWorkbenchStore = create<WorkbenchState>()((set) => ({
   ...initialState,
+  view: 0,
   setExplode: (value) => set({ explode: Math.min(1, Math.max(0, value)) }),
   toggleModule: (module) =>
     set((state) => {
@@ -42,5 +46,6 @@ export const useWorkbenchStore = create<WorkbenchState>()((set) => ({
     }),
   selectModule: (module) => set({ selectedModule: module }),
   toggleLabels: () => set((state) => ({ showLabels: !state.showLabels })),
-  reset: () => set(initialState),
+  resetView: () => set((state) => ({ view: state.view + 1 })),
+  reset: () => set((state) => ({ ...initialState, view: state.view + 1 })),
 }));
