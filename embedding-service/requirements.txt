@@ -1,0 +1,6 @@
+# Install torch first, CPU build (smaller, no CUDA needed):
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+# then: pip install -r requirements.txt
+sentence-transformers>=3.0
+fastapi>=0.110
+uvicorn>=0.29

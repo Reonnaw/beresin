@@ -7,6 +7,7 @@ import { StoreHydration } from "@/components/store-hydration";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ThemeScript } from "@/components/theme/theme-script";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
+import { AiAssistant } from "@/features/ai-assistant/components/ai-assistant";
 
 import "./globals.css";
 
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </ThemeProvider>
         <StoreHydration />
         <ScrollProgress />
+        <AiAssistant />
       </body>
     </html>
   );

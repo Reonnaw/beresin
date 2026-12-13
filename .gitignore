@@ -42,3 +42,8 @@ yarn-error.log*
 next-env.d.ts
 
 AGENTS.md
+
+# python embedding service
+/embedding-service/.venv/
+__pycache__/
+.pytest_cache/
