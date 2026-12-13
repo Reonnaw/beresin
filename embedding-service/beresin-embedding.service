@@ -1,0 +1,19 @@
+# Optional systemd unit. Copy to /etc/systemd/system/, fix User, WorkingDirectory and the venv path, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now beresin-embedding
+[Unit]
+Description=Beresin embedding service (multilingual-e5-small)
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/beresin-ai/embedding-service
+Environment=HF_HUB_OFFLINE=1
+# Needed when the app runs on Vercel and reaches this service through a tunnel (see INTEGRATION_GUIDE.md, section 4).
+# Use a long random value, the same one as EMBEDDING_SERVICE_TOKEN on Vercel.
+#Environment=EMBEDDING_SERVICE_TOKEN=change-me
+ExecStart=/home/ubuntu/beresin-ai/embedding-service/.venv/bin/uvicorn main:app --host 127.0.0.1 --port 8765 --workers 1
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

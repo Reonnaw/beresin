@@ -24,7 +24,8 @@ Jalankan skema lalu data contoh di project Supabase, lewat SQL Editor atau Supab
 5. `supabase/migrations/20261211000001_order_status.sql`: waktu bayar, dan stok kembali saat pesanan dibatalkan.
 6. `supabase/migrations/20261211000002_site_reviews.sql`: ulasan tentang website, satu per akun.
 7. `supabase/migrations/20261211000004_booking_without_series.sql`: booking tanpa seri laptop, estimasi biaya dihitung database, dan batas panjang teks.
-8. `supabase/seed.sql`: dua tipe laptop, daftar kerusakan, dan katalog spare part.
+8. `supabase/migrations/20261212000000_ai_knowledge_base.sql`: pgvector, tabel `knowledge_chunks` (basis pengetahuan asisten AI), RLS tertutup, dan fungsi pencarian `match_knowledge_chunks`.
+9. `supabase/seed.sql`: dua tipe laptop, daftar kerusakan, dan katalog spare part.
 
 Dengan CLI yang sudah di-link: `supabase db push`, lalu jalankan `seed.sql`. Semua akun baru adalah customer. Untuk menjadikan akun admin, daftar lewat website, lalu jalankan di SQL Editor:
 
@@ -65,6 +66,15 @@ Link konfirmasi dan reset kata sandi kembali ke `/auth/callback`. Di Supabase Da
 | `pnpm test` | Unit test logika murni (`node --test`, file `*.test.mjs`) |
 | `pnpm db:types` | Generate ulang `types/database.ts` dari project Supabase yang sudah di-link (`supabase link`) |
 
+## Asisten AI (RAG)
+
+Tombol **Tanya AI** di pojok kanan bawah semua halaman membuka asisten untuk troubleshooting laptop dan panduan memakai Beresin. Jawabannya berasal dari basis pengetahuan (`knowledge/`, pgvector di Supabase) dan data langsung dari tabel Supabase (harga, stok, rating, kerusakan); LLM-nya Grok (xAI) dan embedding dijalankan lokal (`multilingual-e5-small`). Lihat `INTEGRATION_GUIDE.md` untuk instalasi, deploy di Vercel, ingestion, dan pengujian.
+
+| Script | Fungsi |
+| --- | --- |
+| `pnpm ai:ingest` | Embed dan simpan dokumen `knowledge/` ke Supabase (aman dijalankan ulang; `-- --check` hanya validasi) |
+| `pnpm ai:probe -- "pertanyaan"` | Lihat hasil retrieval beserta skor kemiripan untuk kalibrasi `RAG_MIN_SIMILARITY` |
+
 ## Struktur
 
 ```
@@ -86,6 +96,9 @@ lib/                       Format, konstanta, validasi, client Supabase, layanan
 types/                     Tipe skema Supabase dan tipe domain
 supabase/                  Migrasi SQL dan seed
 proxy.ts                   Refresh session Supabase di setiap request
+knowledge/                 Dokumen basis pengetahuan asisten AI (Markdown)
+embedding-service/         Layanan embedding lokal (Python, multilingual-e5-small)
+scripts/                   Ingestion knowledge base dan probe retrieval
 ```
 
 ## Foto spare part

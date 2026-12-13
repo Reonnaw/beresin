@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test",
+    "test": "tsx --test",
+    "ai:ingest": "node --env-file-if-exists=.env.local --import tsx scripts/ingest-knowledge.mjs",
+    "ai:probe": "node --env-file-if-exists=.env.local --import tsx scripts/ai-probe.mjs",
     "db:types": "pnpm dlx supabase gen types typescript --linked --schema public > types/database.ts"
   },
   "dependencies": {
@@ -31,6 +33,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   },
   "packageManager": "pnpm@10.30.1"

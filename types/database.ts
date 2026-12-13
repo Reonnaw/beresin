@@ -312,6 +312,55 @@ export type Database = {
           },
         ];
       };
+      knowledge_chunks: {
+        Row: {
+          id: string;
+          source_id: string;
+          title: string;
+          source_type: "general_hardware" | "beresin_docs";
+          category: string;
+          language: "id" | "en";
+          chunk_index: number;
+          content: string;
+          content_hash: string;
+          /** pgvector column; PostgREST reads and writes it as a "[0.1,0.2,...]" string. */
+          embedding: string;
+          embedding_model: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          source_id: string;
+          title: string;
+          source_type: "general_hardware" | "beresin_docs";
+          category: string;
+          language?: "id" | "en";
+          chunk_index: number;
+          content: string;
+          content_hash: string;
+          embedding: string;
+          embedding_model: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          source_id?: string;
+          title?: string;
+          source_type?: "general_hardware" | "beresin_docs";
+          category?: string;
+          language?: "id" | "en";
+          chunk_index?: number;
+          content?: string;
+          content_hash?: string;
+          embedding?: string;
+          embedding_model?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       order_items: {
         Row: {
           id: string;
@@ -452,6 +501,25 @@ export type Database = {
       place_order: {
         Args: { items: Json; shipping_address: string };
         Returns: string;
+      };
+      match_knowledge_chunks: {
+        Args: {
+          query_embedding: string;
+          match_count?: number;
+          min_similarity?: number;
+          filter_source_types?: string[] | null;
+        };
+        Returns: {
+          id: string;
+          source_id: string;
+          title: string;
+          source_type: string;
+          category: string;
+          language: string;
+          chunk_index: number;
+          content: string;
+          similarity: number;
+        }[];
       };
       set_site_review_hidden: {
         Args: { review: string; hidden: boolean };
