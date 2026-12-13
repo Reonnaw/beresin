@@ -47,15 +47,16 @@ export async function generateWithGrok(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), settings.timeoutMs);
 
+  const host = new URL(settings.baseUrl).hostname;
   const payload = {
     model: settings.model,
     instructions: input.instructions,
     input: input.turns.map((turn) => ({ role: turn.role, content: turn.content })),
     max_output_tokens: settings.maxOutputTokens,
     temperature: settings.temperature,
-    // Do not keep conversations on xAI's side (responses are stored for 30 days by default).
-    store: false,
-    safety_identifier: input.safetyIdentifier,
+    // xAI only: Groq's Responses API rejects these and keeps no conversation state anyway.
+    // store: false stops xAI from keeping conversations (stored for 30 days by default).
+    ...(host === "api.x.ai" ? { store: false, safety_identifier: input.safetyIdentifier } : {}),
     ...(settings.reasoningEffort ? { reasoning: { effort: settings.reasoningEffort } } : {}),
   };
 
@@ -78,7 +79,7 @@ export async function generateWithGrok(
     if (!response.ok) {
       // 401/403 = bad key, 400/404 = bad model name, 429 = quota, 5xx = xAI outage: the user sees one generic message.
       const detail = (await response.text().catch(() => "")).slice(0, 300);
-      throw assistantError("llm_unavailable", 502, `xAI HTTP ${response.status}: ${detail}`);
+      throw assistantError("llm_unavailable", 502, `${host} HTTP ${response.status}: ${detail}`);
     }
     let body: unknown;
     try {

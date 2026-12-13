@@ -29,9 +29,19 @@ test("sends the documented Responses API request", async () => {
   assert.equal(seen.body.model, "m");
   assert.equal(seen.body.instructions, "sys");
   assert.deepEqual(seen.body.input, [{ role: "user", content: "hai" }]);
-  assert.equal(seen.body.store, false);
-  assert.equal(seen.body.safety_identifier, "abc");
+  assert.equal("store" in seen.body, false);
+  assert.equal("safety_identifier" in seen.body, false);
   assert.deepEqual(seen.body.reasoning, { effort: "low" });
+});
+
+test("sends store and safety_identifier only to xAI", async () => {
+  let body;
+  await generateWithGrok({ ...settings, baseUrl: "https://api.x.ai/v1" }, input, async (_, init) => {
+    body = JSON.parse(init.body);
+    return new Response(JSON.stringify(message("x")), { status: 200 });
+  });
+  assert.equal(body.store, false);
+  assert.equal(body.safety_identifier, "abc");
 });
 
 test("omits reasoning when no effort is configured", async () => {

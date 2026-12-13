@@ -230,7 +230,7 @@ Catatan khusus Vercel:
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ya | | Sudah dipakai Beresin. |
 | `XAI_API_KEY` | ya (chat) | | Hanya dibaca server. |
 | `XAI_MODEL` | ya (chat) | | ID model xAI. Tidak ada default di kode. |
-| `XAI_BASE_URL` | tidak | `https://api.x.ai/v1` | |
+| `XAI_BASE_URL` | tidak | `https://api.x.ai/v1` | Untuk Groq (gratis): `https://api.groq.com/openai/v1`, dengan `XAI_MODEL=openai/gpt-oss-120b` dan key dari console.groq.com. |
 | `XAI_TIMEOUT_MS` | tidak | `40000` | Batas waktu panggilan Grok. Model reasoning bisa lambat. |
 | `XAI_MAX_OUTPUT_TOKENS` | tidak | `900` | |
 | `XAI_TEMPERATURE` | tidak | `0.3` | |
@@ -330,7 +330,7 @@ Dijalankan: typecheck, lint, 119 tes Node, 11 tes Python (model palsu), `next bu
 | Gejala | Penyebab dan solusi |
 | --- | --- |
 | Chat membalas "belum dikonfigurasi" (503) | `XAI_API_KEY` atau `XAI_MODEL` kosong, atau ada nilai numerik salah. Lihat log server: baris `[ai-assistant] assistant_not_configured ...` menyebut penyebabnya. Restart setelah mengubah `.env.local`. |
-| "Asisten AI sedang tidak dapat dihubungi" (502) | Lihat log `llm_unavailable xAI HTTP <kode>`: 401/403 = key salah, 400/404 = nama model salah, 429 = kuota/limit, 5xx = gangguan xAI. Cek juga koneksi keluar VM ke `api.x.ai`. |
+| "Asisten AI sedang tidak dapat dihubungi" (502) | Lihat log `llm_unavailable <host> HTTP <kode>` (`api.groq.com` atau `api.x.ai`): 401/403 = key salah atau, di xAI, saldo kosong, 400/404 = nama model salah, 429 = kuota/limit, 5xx = gangguan xAI. Cek juga koneksi keluar VM ke `api.x.ai`. |
 | "terlalu lama merespons" (504) | Naikkan `XAI_TIMEOUT_MS`, pilih model lebih cepat, atau turunkan `XAI_REASONING_EFFORT` jika didukung model. |
 | Catatan "Basis pengetahuan sedang tidak dapat diakses" | Log `retrieval failed`: `Embedding service is unreachable` = service embedding mati (cek `curl localhost:8765/health`); `match_knowledge_chunks failed` = migration belum dijalankan, atau hak akses fungsi hilang. |
 | Selalu "belum ada di basis pengetahuan" | Ingestion belum dijalankan (`select count(*) from knowledge_chunks`), atau `RAG_MIN_SIMILARITY` terlalu tinggi. Pakai `pnpm ai:probe`. |
