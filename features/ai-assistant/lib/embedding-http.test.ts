@@ -6,12 +6,24 @@ import { EmbeddingError, requestEmbeddings } from "./embedding-http.ts";
 const base = { baseUrl: "http://e.test", texts: ["a"], kind: "query", timeoutMs: 200, expectedDim: 3 };
 const reply = (body, status = 200) => async () => new Response(JSON.stringify(body), { status });
 
-test("returns vectors and sends kind + texts", async () => {
+test("returns vectors and sends kind + texts + user agent", async () => {
   let sent;
-  const vectors = await requestEmbeddings({ ...base, fetchImpl: async (url, init) => { sent = { url, body: JSON.parse(init.body) }; return new Response(JSON.stringify({ embeddings: [[1, 2, 3]] })); } });
+  const vectors = await requestEmbeddings({
+    ...base,
+    fetchImpl: async (url, init) => {
+      sent = {
+        url,
+        body: JSON.parse(init.body),
+        headers: init.headers,
+      };
+      return new Response(JSON.stringify({ embeddings: [[1, 2, 3]] }));
+    },
+  });
+
   assert.deepEqual(vectors, [[1, 2, 3]]);
   assert.equal(sent.url, "http://e.test/embed");
   assert.deepEqual(sent.body, { texts: ["a"], kind: "query" });
+  assert.equal(sent.headers["User-Agent"], "Beresin-Embedding/1.0");
 });
 
 test("rejects wrong counts, wrong dimensions and non-numbers", async () => {

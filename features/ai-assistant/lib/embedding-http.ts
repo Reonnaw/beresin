@@ -41,7 +41,11 @@ export async function requestEmbeddings({
   try {
     const response = await fetchImpl(`${baseUrl}/embed`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent": "Beresin-Embedding/1.0",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify({ texts, kind }),
       signal: controller.signal,
       cache: "no-store",
