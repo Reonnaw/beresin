@@ -1,7 +1,5 @@
 import "server-only";
 
-import { createHash } from "node:crypto";
-
 import { runChat } from "@/features/ai-assistant/lib/chat-pipeline";
 import { assistantError } from "@/features/ai-assistant/lib/errors";
 import { generateWithGrok } from "@/features/ai-assistant/lib/grok";
@@ -11,16 +9,14 @@ import { searchKnowledge } from "@/features/ai-assistant/services/retrieval-serv
 import { loadStructuredBlocks } from "@/features/ai-assistant/services/structured-data-service";
 import type { ChatSuccessBody, ChatTurn } from "@/features/ai-assistant/types";
 
-/** Wires the real embedding service, Supabase and Grok into the pipeline. */
+/** Wires the Groq LLM, embedding service and Supabase into the pipeline. */
 export async function answerChat(turns: ChatTurn[], clientKey: string): Promise<ChatSuccessBody> {
   const config = getAiConfig();
-  const { apiKey, model } = config.xai;
-  if (!apiKey || !model) {
-    throw assistantError("assistant_not_configured", 503, "XAI_API_KEY or XAI_MODEL is not set.");
-  }
+  const { apiKey, model } = config.llm;
 
-  // xAI asks for a stable hashed identifier instead of a raw user id or IP.
-  const safetyIdentifier = createHash("sha256").update(clientKey).digest("hex").slice(0, 32);
+  if (!apiKey || !model) {
+    throw assistantError("assistant_not_configured", 503, "LLM_API_KEY or LLM_MODEL is not set.");
+  }
 
   return runChat(
     turns,
@@ -29,7 +25,7 @@ export async function answerChat(turns: ChatTurn[], clientKey: string): Promise<
       searchKnowledge,
       loadStructured: loadStructuredBlocks,
       generate: ({ instructions, turns: history }) =>
-        generateWithGrok({ ...config.xai, apiKey, model }, { instructions, turns: history, safetyIdentifier }),
+        generateWithGrok({ ...config.llm, apiKey, model }, { instructions, turns: history }),
       now: () => new Date(),
       log: (message, detail) => console.error(`[ai-assistant] ${message}`, detail),
     },

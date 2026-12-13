@@ -1,12 +1,11 @@
 import { EMBEDDING_DIM } from "./constants.ts";
 
 export type AiConfig = {
-  xai: {
+  llm: {
     apiKey: string | null;
     model: string | null;
     baseUrl: string;
     timeoutMs: number;
-    reasoningEffort: string | null;
     maxOutputTokens: number;
     temperature: number;
   };
@@ -32,11 +31,11 @@ function number(env: Env, name: string, fallback: number, min: number, max: numb
   return value;
 }
 
-/** Pure parser so it can be tested; the server wrapper passes process.env. Throws on malformed values. */
 export function parseAiConfig(env: Env): AiConfig {
-  const baseUrl = (text(env, "XAI_BASE_URL") ?? "https://api.x.ai/v1").replace(/\/+$/, "");
+  const baseUrl = (text(env, "LLM_BASE_URL") ?? "https://api.groq.com/openai/v1").replace(/\/+$/, "");
   const embeddingUrl = (text(env, "EMBEDDING_SERVICE_URL") ?? "http://127.0.0.1:8765").replace(/\/+$/, "");
   const embeddingToken = text(env, "EMBEDDING_SERVICE_TOKEN");
+
   if (embeddingToken) {
     const { protocol, hostname } = new URL(embeddingUrl);
     if (protocol !== "https:" && !["127.0.0.1", "localhost", "[::1]"].includes(hostname)) {
@@ -45,15 +44,13 @@ export function parseAiConfig(env: Env): AiConfig {
   }
 
   return {
-    xai: {
-      apiKey: text(env, "XAI_API_KEY"),
-      model: text(env, "XAI_MODEL"),
+    llm: {
+      apiKey: text(env, "LLM_API_KEY"),
+      model: text(env, "LLM_MODEL"),
       baseUrl,
-      timeoutMs: number(env, "XAI_TIMEOUT_MS", 40_000, 1_000, 300_000),
-      // Only sent when set: supported values differ per model, so there is no safe default.
-      reasoningEffort: text(env, "XAI_REASONING_EFFORT"),
-      maxOutputTokens: number(env, "XAI_MAX_OUTPUT_TOKENS", 900, 100, 8_000),
-      temperature: number(env, "XAI_TEMPERATURE", 0.3, 0, 1),
+      timeoutMs: number(env, "LLM_TIMEOUT_MS", 40_000, 1_000, 300_000),
+      maxOutputTokens: number(env, "LLM_MAX_OUTPUT_TOKENS", 900, 100, 8_000),
+      temperature: number(env, "LLM_TEMPERATURE", 0.3, 0, 1),
     },
     embedding: {
       url: embeddingUrl,
@@ -62,7 +59,6 @@ export function parseAiConfig(env: Env): AiConfig {
       token: embeddingToken,
     },
     rag: {
-      // E5 cosine scores are compressed (unrelated text still scores ~0.7), so calibrate with `pnpm ai:probe`.
       minSimilarity: number(env, "RAG_MIN_SIMILARITY", 0.78, 0, 1),
       matchCount: number(env, "RAG_MATCH_COUNT", 5, 1, 12),
       maxContextChars: number(env, "RAG_MAX_CONTEXT_CHARS", 6_000, 1_000, 30_000),
