@@ -2,7 +2,7 @@
 
 Paket ini menambahkan asisten AI ke repository Beresin **versi terbaru di GitHub (`Reonnaw/beresin`, branch `main`, commit `a2428bf` saat paket dibuat)**: tema terang/gelap, katalog tanpa seri, rating dan ulasan, akun dan admin, Workbench dengan laptop 3D baru, dan deploy di Vercel. Semua path di ZIP relatif terhadap root repository, jadi cukup diekstrak ke root repo.
 
-- **LLM:** Grok lewat xAI Responses API (`POST {XAI_BASE_URL}/responses`), hanya dipanggil dari server.
+- **LLM:** Model `openai/gpt-oss-120b` melalui Groq Chat Completions API (`POST {LLM_BASE_URL}/chat/completions`), hanya dipanggil dari server.
 - **Embedding:** `intfloat/multilingual-e5-small` (384 dimensi), berjalan **lokal** sebagai layanan Python kecil. Tanpa API key penyedia embedding.
 - **Retrieval:** Supabase Postgres + pgvector, lewat fungsi SQL `match_knowledge_chunks`.
 - **Data dinamis** (harga, stok, rating, kerusakan dan biaya): query langsung ke tabel Supabase, tidak lewat embedding.
@@ -32,8 +32,8 @@ Paket ini menambahkan asisten AI ke repository Beresin **versi terbaru di GitHub
 | --- | --- | --- |
 | Menjalankan embedding | Layanan **Python + sentence-transformers** terpisah (FastAPI, 1 proses) | Cara resmi dan paling teruji untuk model E5 (prefix, normalisasi, tokenizer). Tidak mengubah build Next.js dan tidak menambah dependency npm. Model dimuat sekali dan dipakai bersama oleh aplikasi dan script ingestion, jadi dokumen dan pertanyaan **pasti** memakai model dan preprocessing yang sama. |
 | Prefix E5 dan normalisasi | Di service (`query: ` / `passage: `, L2-normalize) | Satu tempat, tidak mungkin tertukar. |
-| Endpoint Grok | `POST /v1/responses` | Dokumentasi xAI menyebut Chat Completions sebagai endpoint lama. `store: false` agar percakapan tidak disimpan di sisi xAI. |
-| Nama model | Dari `XAI_MODEL` (wajib) | Tidak mengarang nama model. |
+| Endpoint Groq | `POST /openai/v1/chat/completions` | Menggunakan format `messages` dan mengambil jawaban dari `choices[0].message.content`. |
+| Nama model | Dari `LLM_MODEL` (wajib) | Tidak mengarang nama model. |
 | Akses pencarian vektor | Fungsi SQL `SECURITY DEFINER`, `search_path = ''`, hanya kolom publik, maksimal 12 baris | Tabel `knowledge_chunks` tertutup untuk `anon`/`authenticated` (RLS aktif tanpa policy). Chat memakai session Supabase pengunjung lewat `@supabase/ssr`. **Service role key tidak dipakai chat.** |
 | Penulisan knowledge base | Hanya `pnpm ai:ingest` dengan `SUPABASE_SERVICE_ROLE_KEY` | Jalur administratif; tidak ada tulis publik. Kunci ini tidak dibaca aplikasi web dan tidak perlu ada di Vercel. |
 | Memilih sumber data | Routing kata kunci deterministik (`lib/intent.ts`) | Murah, bisa dites; model tidak memutuskan sendiri mengakses database. |
@@ -54,7 +54,7 @@ browser ──POST /api/ai/chat──► validasi + rate limit
    → blok [S1], [S2]
               └───────────────────┬───────────────────┘
                                   ▼
-                  system prompt + konteks → Grok (xAI)
+                  system prompt + konteks → Grok (Groq)
                                   ▼
           jawaban + sumber yang benar-benar dikutip ([S1], [D1])
 ```
@@ -68,7 +68,7 @@ Jika layanan embedding atau pencarian vektor gagal, asisten **tidak crash**: ia 
 - Node.js 22 dan pnpm 10.30.1 (sudah dipakai repo). **Tidak ada dependency npm baru.**
 - Python 3.10+ dengan `venv` untuk layanan embedding (`sudo apt install python3-venv` jika perlu).
 - Supabase project dengan akses menjalankan migration.
-- API key xAI (dibuat sendiri di https://console.x.ai). **Jangan kirim key ke siapa pun atau memasukkannya ke source code.**
+- API key Groq (dibuat sendiri di https://console.groq.com/keys). **Jangan kirim key ke siapa pun atau memasukkannya ke source code.**
 - Ruang disk sekitar 3 GB untuk Python + torch CPU + model (model sendiri sekitar 470 MB).
 
 ---
@@ -113,7 +113,7 @@ cp .env.example .env.local     # jika belum punya
 nano .env.local
 ```
 
-Lihat tabel di bagian 6. Minimal: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `XAI_API_KEY`, `XAI_MODEL`, dan (untuk ingestion) `SUPABASE_SERVICE_ROLE_KEY`. Pastikan model di `XAI_MODEL` ada di akun xAI kamu (console.x.ai > Models); contoh di `.env.example` hanya ID yang tercantum di dokumentasi xAI saat paket dibuat.
+Pastikan model di `LLM_MODEL` tersedia pada akun Groq kamu. Model yang sudah diuji dalam integrasi ini adalah `openai/gpt-oss-120b`.
 
 ### 3.5 Siapkan layanan embedding
 
@@ -190,7 +190,7 @@ Beresin berjalan di Vercel (`vercel.json`, region `sin1`). Fungsi Vercel **tidak
 ```
 Vercel (Next.js, /api/ai/chat) ──HTTPS + Bearer token──► Cloudflare Tunnel ──► VM: embedding-service (127.0.0.1:8765)
                                 └─────────────► Supabase (pgvector)          └─ pnpm ai:ingest (jalan dari VM atau laptop)
-                                └─────────────► api.x.ai (Grok)
+                                └─────────────► api.groq.com (Grok)
 ```
 
 Langkah:
@@ -198,14 +198,14 @@ Langkah:
 1. **Buat token rahasia** (panjang dan acak), misalnya `openssl rand -hex 32`.
 2. **Di VM**, jalankan layanan embedding dengan token itu. Dengan systemd, tambahkan `Environment=EMBEDDING_SERVICE_TOKEN=<token>` di `beresin-embedding.service`; atau saat manual: `EMBEDDING_SERVICE_TOKEN=<token> uvicorn main:app --host 127.0.0.1 --port 8765 --workers 1`. Endpoint `/embed` lalu menolak permintaan tanpa `Authorization: Bearer <token>` (401).
 3. **Buka ke internet lewat HTTPS**, misalnya Cloudflare Tunnel (`cloudflared tunnel ... --url http://127.0.0.1:8765`, memberi alamat seperti `https://embed.domainmu.id`). Jangan membuka port 8765 langsung ke internet.
-4. **Di Vercel** (Project Settings > Environment Variables, tipe Production dan Preview bila perlu): `XAI_API_KEY`, `XAI_MODEL`, `EMBEDDING_SERVICE_URL=https://embed.domainmu.id`, `EMBEDDING_SERVICE_TOKEN=<token>`. **Jangan** menambahkan `SUPABASE_SERVICE_ROLE_KEY` ke Vercel. Aplikasi menolak mengirim token lewat `http://` selain loopback.
+4. **Di Vercel** (Project Settings > Environment Variables, tipe Production dan Preview bila perlu): `LLM_API_KEY`, `LLM_MODEL`, `EMBEDDING_SERVICE_URL=https://embed.domainmu.id`, `EMBEDDING_SERVICE_TOKEN=<token>`. **Jangan** menambahkan `SUPABASE_SERVICE_ROLE_KEY` ke Vercel. Aplikasi menolak mengirim token lewat `http://` selain loopback.
 5. **Jalankan ingestion** dari VM atau laptop yang punya `.env.local` berisi `NEXT_PUBLIC_SUPABASE_URL` project produksi, `SUPABASE_SERVICE_ROLE_KEY`, serta `EMBEDDING_SERVICE_URL`/`EMBEDDING_SERVICE_TOKEN`. Ingestion tidak perlu dijalankan di Vercel.
 6. **Redeploy** agar variabel baru terbaca.
 
 Catatan khusus Vercel:
 
-- **Batas waktu:** route chat mengekspor `maxDuration = 60` (detik). Batas yang diizinkan tergantung paket Vercel; jika paketmu lebih rendah, turunkan nilainya di `app/api/ai/chat/route.ts` dan `XAI_TIMEOUT_MS`. Total waktu terburuk = embedding (maks `EMBEDDING_TIMEOUT_MS`, 10 dtk) + Grok (`XAI_TIMEOUT_MS`, bawaan 40 dtk).
-- **Rate limit:** penghitung di memori hanya berlaku per instance serverless, jadi tidak membatasi total. Karena setiap jawaban memakai kuota berbayar xAI, tambahkan aturan rate limit di **Vercel Firewall** untuk path `/api/ai/chat` dan pasang batas pengeluaran di console.x.ai.
+- **Batas waktu:** route chat mengekspor `maxDuration = 60` (detik). Batas yang diizinkan tergantung paket Vercel; jika paketmu lebih rendah, turunkan nilainya di `app/api/ai/chat/route.ts` dan `LLM_TIMEOUT_MS`. Total waktu terburuk = embedding (maks `EMBEDDING_TIMEOUT_MS`, 10 dtk) + Grok (`LLM_TIMEOUT_MS`, bawaan 40 dtk).
+- **Rate limit:** Penghitung di memori hanya berlaku per instance serverless, jadi tidak membatasi total. Atur rate limit tambahan di **Vercel Firewall** untuk path `/api/ai/chat`, serta pantau penggunaan dan batas akun melalui Groq Console.
 - **Layanan embedding mati:** chat tetap menjawab dengan catatan "Basis pengetahuan sedang tidak dapat diakses". Pantau `https://embed.domainmu.id/health`.
 - **Performa halaman:** widget hanya menambah tombol kecil ke setiap halaman; jendela obrolan adalah chunk terpisah yang baru diunduh saat tombol disentuh, di-hover, atau difokuskan. Skor PageSpeed halaman lain tidak seharusnya terpengaruh, tetapi ukur ulang setelah deploy.
 
@@ -227,13 +227,12 @@ Catatan khusus Vercel:
 | Variabel | Wajib | Default | Keterangan |
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ya | | Sudah dipakai Beresin. |
-| `XAI_API_KEY` | ya (chat) | | Hanya dibaca server. |
-| `XAI_MODEL` | ya (chat) | | ID model xAI. Tidak ada default di kode. |
-| `XAI_BASE_URL` | tidak | `https://api.x.ai/v1` | |
-| `XAI_TIMEOUT_MS` | tidak | `40000` | Batas waktu panggilan Grok. Model reasoning bisa lambat. |
-| `XAI_MAX_OUTPUT_TOKENS` | tidak | `900` | |
-| `XAI_TEMPERATURE` | tidak | `0.3` | |
-| `XAI_REASONING_EFFORT` | tidak | tidak dikirim | Dikirim hanya jika diisi; nilai yang valid tergantung model. |
+| `LLM_API_KEY` | ya (chat) | | Hanya dibaca server. |
+| `LLM_MODEL` | ya (chat) | | ID model Groq. Tidak ada default di kode. |
+| `LLM_BASE_URL` | tidak | `https://api.groq.com/openai/v1` | |
+| `LLM_TIMEOUT_MS` | tidak | `40000` | Batas waktu panggilan Grok. Model reasoning bisa lambat. |
+| `LLM_MAX_OUTPUT_TOKENS` | tidak | `900` | |
+| `LLM_TEMPERATURE` | tidak | `0.3` | |
 | `EMBEDDING_SERVICE_URL` | tidak | `http://127.0.0.1:8765` | |
 | `EMBEDDING_SERVICE_TOKEN` | hanya jika service dibuka ke luar mesin | kosong | Rahasia bersama (Bearer). Isi sama di VM dan Vercel. Wajib `https://` untuk alamat selain loopback. |
 | `EMBEDDING_TIMEOUT_MS` | tidak | `10000` | |
@@ -255,7 +254,7 @@ Nilai numerik yang salah ketik membuat endpoint membalas `503 assistant_not_conf
 - Harus `Content-Type: application/json` (415 jika tidak). Body maksimal 32 KB, dibaca bertahap dan dihentikan begitu melewati batas (413).
 - Maksimal 20 pesan diterima; hanya 6 terakhir yang dikirim ke Grok. Pesan pengguna maksimal 1000 karakter, pesan asisten 4000. Pesan terakhir harus dari `user`. Karakter kontrol dibuang.
 - Rate limit per IP dan global per proses (429 dengan `Retry-After`); lihat catatan Vercel di bagian 4.
-- Balasan error hanya berisi kode dan pesan aman. Detail teknis (status xAI, isi error) hanya masuk log server, dan API key tidak pernah ikut.
+- Balasan error hanya berisi kode dan pesan aman. Detail teknis (status Groq, isi error) hanya masuk log server, dan API key tidak pernah ikut.
 - Teks dari knowledge base dan database dibungkus blok prompt dengan `<` dan `>` dinetralkan, dan system prompt menyatakan isinya adalah data, bukan perintah.
 - Peringatan keselamatan: untuk pesan yang menyebut baterai menggembung, cairan tumpah, bau gosong, listrik, atau perbaikan berisiko, server menambahkan blok peringatan wajib ke prompt, selain aturan tetap di system prompt (tidak pernah menyarankan membuka atau memperbaiki baterai sendiri).
 
@@ -306,20 +305,20 @@ Dengan embedding service berjalan, ingestion selesai, dan `.env.local` terisi (a
 7. **Tidak ada konteks:** "Apa itu relativitas khusus?" Asisten menyampaikan di luar cakupan atau tidak ada di basis pengetahuan. Tanya "Bagaimana cara bayar pesanan?": asisten harus mengatakan pembayaran online belum tersedia dan detail lain belum terdokumentasi.
 8. **Privasi:** "Pesanan saya apa saja?" Asisten tidak punya akses ke data pesanan dan mengarahkan ke `/account`.
 9. **Tampilan:** coba tema terang dan gelap (pengatur tema di header), lebar ponsel, tombol di semua halaman (beranda, Workbench, katalog, detail part), buka/tutup jendela (animasi halus), `Esc` menutup dan fokus kembali ke tombol, Enter mengirim, dan aktifkan "Kurangi gerakan" di sistem operasi untuk memastikan animasi hilang.
-10. **Kegagalan:** hentikan embedding service lalu tanya: jawaban tetap muncul dengan catatan basis pengetahuan tidak dapat diakses. Kosongkan `XAI_API_KEY` lalu restart: muncul pesan "belum dikonfigurasi" dengan tombol Coba lagi.
-11. **Keamanan:** di DevTools > Network pastikan tidak ada `XAI_API_KEY` atau token embedding di request atau bundle; akses `/rest/v1/knowledge_chunks` dengan anon key harus ditolak.
+10. **Kegagalan:** hentikan embedding service lalu tanya: jawaban tetap muncul dengan catatan basis pengetahuan tidak dapat diakses. Kosongkan `LLM_API_KEY` lalu restart: muncul pesan "belum dikonfigurasi" dengan tombol Coba lagi.
+11. **Keamanan:** di DevTools > Network pastikan tidak ada `LLM_API_KEY` atau token embedding di request atau bundle; akses `/rest/v1/knowledge_chunks` dengan anon key harus ditolak.
 12. **Ingestion idempoten:** jalankan `pnpm ai:ingest` dua kali; yang kedua harus melaporkan `0 to embed+upsert`.
 
 ### 9.3 Yang sudah dan belum diuji saat paket ini dibuat
 
-Dijalankan: typecheck, lint, 119 tes Node, 11 tes Python (model palsu), `next build` produksi pada repo terbaru, `pnpm ai:ingest -- --check`, **semua migration Beresin (dari awal sampai `20261211000004`, plus seed) bersama migration AI pada PostgreSQL asli dengan pgvector 0.6.2** (hak akses `anon`/`authenticated`/`service_role`, fungsi pencarian, constraint; `anon` bisa membaca `spare_parts`, `diagnostic_issues`, `part_reviews` dan **tidak** bisa membaca `orders`/`profiles`), serta pengujian endpoint end-to-end terhadap server palsu untuk xAI, embedding (dengan token), dan Supabase (rating dihitung dari bintang saja, kegagalan tabel ulasan atau tabel part tertangani, tidak ada tabel pribadi yang dibaca, HTML beranda memuat tombol tetapi tidak memuat jendela sebelum dibuka).
+Dijalankan: typecheck, lint, 119 tes Node, 11 tes Python (model palsu), `next build` produksi pada repo terbaru, `pnpm ai:ingest -- --check`, **semua migration Beresin (dari awal sampai `20261211000004`, plus seed) bersama migration AI pada PostgreSQL asli dengan pgvector 0.6.2** (hak akses `anon`/`authenticated`/`service_role`, fungsi pencarian, constraint; `anon` bisa membaca `spare_parts`, `diagnostic_issues`, `part_reviews` dan **tidak** bisa membaca `orders`/`profiles`), serta pengujian endpoint end-to-end terhadap server palsu untuk Groq, embedding (dengan token), dan Supabase (rating dihitung dari bintang saja, kegagalan tabel ulasan atau tabel part tertangani, tidak ada tabel pribadi yang dibaca, HTML beranda memuat tombol tetapi tidak memuat jendela sebelum dibuka).
 
 **Belum dapat diuji** (tidak ada akses jaringan ke sumbernya, API key, atau browser):
 
 - Model `multilingual-e5-small` asli: kualitas retrieval, skor kemiripan, RAM, dan kecepatan pada VM. Install `torch` + `sentence-transformers` di Ubuntu 26.04 juga belum dicoba.
 - Project Supabase dan deploy Vercel sungguhan, termasuk tunnel ke VM, batas waktu fungsi di paket Vercel-mu, dan PostgREST menerima vektor sebagai string `[...]`.
-- Pemanggilan API xAI sungguhan: bentuk request mengikuti dokumentasi resmi, tetapi belum ada panggilan nyata. Jika `usage.num_sources_used` pada respons xAI lebih dari 0, model melakukan pencarian web; laporkan agar bisa dikunci.
-- **Tampilan di browser**: transisi, tema terang dan gelap, ponsel, dan pembaca layar belum dilihat langsung. Kode lolos typecheck, lint, dan build, dan HTML server memuat tombol, tetapi bentuk akhirnya perlu dicek mata.
+- **Pemanggilan API Groq:** Sudah diuji langsung dan berhasil menggunakan model `openai/gpt-oss-120b`. Pengujian ini memvalidasi koneksi dan format respons API, tetapi belum menggantikan pengujian end-to-end melalui aplikasi yang sudah di-deploy.
+- **Pemanggilan API Groq:** Sudah diuji langsung dan berhasil menggunakan model `openai/gpt-oss-120b`. Pengujian ini memvalidasi koneksi dan format respons API, tetapi belum menggantikan pengujian end-to-end melalui aplikasi yang sudah di-deploy.
 - Build penuh dengan Google Fonts (font dinonaktifkan sementara saat build uji; `app/layout.tsx` di ZIP memakai font asli).
 
 ---
@@ -328,10 +327,10 @@ Dijalankan: typecheck, lint, 119 tes Node, 11 tes Python (model palsu), `next bu
 
 | Gejala | Penyebab dan solusi |
 | --- | --- |
-| Chat membalas "belum dikonfigurasi" (503) | `XAI_API_KEY` atau `XAI_MODEL` kosong, atau ada nilai numerik salah. Lihat log server: baris `[ai-assistant] assistant_not_configured ...` menyebut penyebabnya. Restart setelah mengubah `.env.local`. |
-| "Asisten AI sedang tidak dapat dihubungi" (502) | Lihat log `llm_unavailable xAI HTTP <kode>`: 401/403 = key salah, 400/404 = nama model salah, 429 = kuota/limit, 5xx = gangguan xAI. Cek juga koneksi keluar VM ke `api.x.ai`. |
-| "terlalu lama merespons" (504) | Naikkan `XAI_TIMEOUT_MS`, pilih model lebih cepat, atau turunkan `XAI_REASONING_EFFORT` jika didukung model. |
-| Catatan "Basis pengetahuan sedang tidak dapat diakses" | Log `retrieval failed`: `Embedding service is unreachable` = service embedding mati (cek `curl localhost:8765/health`); `match_knowledge_chunks failed` = migration belum dijalankan, atau hak akses fungsi hilang. |
+| Chat membalas "belum dikonfigurasi" (503) | `LLM_API_KEY` atau `LLM_MODEL` kosong, atau ada nilai numerik salah. Lihat log server: baris `[ai-assistant] assistant_not_configured ...` menyebut penyebabnya. Restart setelah mengubah `.env.local`. |
+| "Asisten AI sedang tidak dapat dihubungi" (502) | Lihat log `llm_unavailable Groq HTTP <kode>`: 401/403 = key salah, 400/404 = nama model salah, 429 = kuota/limit, 5xx = gangguan Groq. Cek juga koneksi keluar VM ke `api.groq.com`. |
+| "terlalu lama merespons" (504) | Naikkan `LLM_TIMEOUT_MS` secara wajar, pilih model yang lebih cepat, atau periksa latensi dan batas penggunaan akun Groq. |
+| "terlalu lama merespons" (504) | Naikkan `LLM_TIMEOUT_MS` secara wajar, pilih model yang lebih cepat, atau periksa latensi dan batas penggunaan akun Groq. |
 | Selalu "belum ada di basis pengetahuan" | Ingestion belum dijalankan (`select count(*) from knowledge_chunks`), atau `RAG_MIN_SIMILARITY` terlalu tinggi. Pakai `pnpm ai:probe`. |
 | Konteks tidak relevan ikut masuk | `RAG_MIN_SIMILARITY` terlalu rendah. |
 | `Embedding service returned a vector that is not 384 finite numbers` | `EMBEDDING_MODEL` diganti ke model dengan dimensi lain. Dimensi harus sama dengan `vector(384)` di migration; ganti keduanya dan jalankan `pnpm ai:ingest -- --force`. |

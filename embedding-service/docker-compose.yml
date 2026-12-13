@@ -1,0 +1,33 @@
+services:
+  embedding:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: beresin-embedding
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      EMBEDDING_MODEL: intfloat/multilingual-e5-small
+      EMBEDDING_DIM: "384"
+      EMBEDDING_THREADS: "4"
+      HF_HUB_OFFLINE: "1"
+
+    ports:
+      - "127.0.0.1:8765:8765"
+
+    volumes:
+      - ${HOME}/.cache/huggingface/hub:/root/.cache/huggingface/hub:ro
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health', timeout=5)"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
