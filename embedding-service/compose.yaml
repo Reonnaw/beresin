@@ -1,0 +1,14 @@
+name: beresin-embedding
+
+services:
+  embedding:
+    build: .
+    image: beresin-embedding:latest
+    container_name: beresin-embedding
+    environment:
+      # Read from ./.env; compose refuses to start without it, so /embed is never left open.
+      EMBEDDING_SERVICE_TOKEN: ${EMBEDDING_SERVICE_TOKEN:?set EMBEDDING_SERVICE_TOKEN in embedding-service/.env}
+    ports:
+      # Loopback only: the Cloudflare Tunnel reaches it, the internet does not.
+      - "127.0.0.1:8766:8765"
+    restart: unless-stopped
