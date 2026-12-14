@@ -6,8 +6,10 @@ import { env } from "@/lib/env";
 import type { Database } from "@/types/database";
 
 /**
- * Service-role client: it skips RLS, so it is for the Midtrans webhook only (no user is signed in there).
- * Never pass it a request-controlled table or filter, and never import it from a page or a user action.
+ * Service-role client: it skips RLS, so it is for the Midtrans webhook and for warranty anchoring only (the webhook has no
+ * signed-in user; anchoring runs after confirm_work_proof returned the caller's own warranty id).
+ * Never pass it a request-controlled table or filter, and never import it from a page. The one user action that reaches it
+ * is anchorWarranty (lib/blockchain/warranty-anchor.ts), which only ever receives an id the database just handed back.
  */
 export function createAdminClient() {
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();

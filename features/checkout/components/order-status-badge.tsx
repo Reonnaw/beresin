@@ -7,6 +7,7 @@ const TONES = {
   dibayar_escrow: "success",
   paid: "success",
   shipped: "neutral",
+  menunggu_konfirmasi: "accent",
   delivered: "success",
   cancelled: "danger",
 } as const satisfies Record<OrderStatus, BadgeTone>;

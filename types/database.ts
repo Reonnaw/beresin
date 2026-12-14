@@ -162,6 +162,7 @@ export type Database = {
           model_url: string | null;
           is_active: boolean;
           created_at: string;
+          warranty_days: number;
         };
         Insert: {
           id?: string;
@@ -176,6 +177,7 @@ export type Database = {
           model_url?: string | null;
           is_active?: boolean;
           created_at?: string;
+          warranty_days?: number;
         };
         Update: {
           id?: string;
@@ -190,6 +192,7 @@ export type Database = {
           model_url?: string | null;
           is_active?: boolean;
           created_at?: string;
+          warranty_days?: number;
         };
         Relationships: [
           {
@@ -581,6 +584,182 @@ export type Database = {
           },
         ];
       };
+      work_proofs: {
+        Row: {
+          id: string;
+          booking_id: string | null;
+          order_id: string | null;
+          technician_id: string | null;
+          submitted_by: string;
+          media_urls: string[];
+          action_notes: string;
+          submitted_at: string;
+          customer_confirmed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          booking_id?: string | null;
+          order_id?: string | null;
+          technician_id?: string | null;
+          submitted_by: string;
+          media_urls: string[];
+          action_notes: string;
+          submitted_at?: string;
+          customer_confirmed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          booking_id?: string | null;
+          order_id?: string | null;
+          technician_id?: string | null;
+          submitted_by?: string;
+          media_urls?: string[];
+          action_notes?: string;
+          submitted_at?: string;
+          customer_confirmed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "work_proofs_booking_id_fkey";
+            columns: ["booking_id"];
+            isOneToOne: false;
+            referencedRelation: "service_bookings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "work_proofs_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "work_proofs_technician_id_fkey";
+            columns: ["technician_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "work_proofs_submitted_by_fkey";
+            columns: ["submitted_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      warranties: {
+        Row: {
+          id: string;
+          warranty_code: string;
+          work_proof_id: string;
+          booking_id: string | null;
+          order_id: string | null;
+          customer_id: string;
+          technician_id: string | null;
+          device_info: Json;
+          issued_at: string;
+          service_warranty_expires_at: string | null;
+          part_warranty_expires_at: string;
+          status: Database["public"]["Enums"]["warranty_status"];
+          proof_hash: string;
+          blockchain_status: Database["public"]["Enums"]["blockchain_status"];
+          tx_hash: string | null;
+          block_number: number | null;
+          block_timestamp: string | null;
+          blockchain_network: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          warranty_code: string;
+          work_proof_id: string;
+          booking_id?: string | null;
+          order_id?: string | null;
+          customer_id: string;
+          technician_id?: string | null;
+          device_info: Json;
+          issued_at: string;
+          service_warranty_expires_at?: string | null;
+          part_warranty_expires_at: string;
+          status?: Database["public"]["Enums"]["warranty_status"];
+          proof_hash: string;
+          blockchain_status?: Database["public"]["Enums"]["blockchain_status"];
+          tx_hash?: string | null;
+          block_number?: number | null;
+          block_timestamp?: string | null;
+          blockchain_network?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          warranty_code?: string;
+          work_proof_id?: string;
+          booking_id?: string | null;
+          order_id?: string | null;
+          customer_id?: string;
+          technician_id?: string | null;
+          device_info?: Json;
+          issued_at?: string;
+          service_warranty_expires_at?: string | null;
+          part_warranty_expires_at?: string;
+          status?: Database["public"]["Enums"]["warranty_status"];
+          proof_hash?: string;
+          blockchain_status?: Database["public"]["Enums"]["blockchain_status"];
+          tx_hash?: string | null;
+          block_number?: number | null;
+          block_timestamp?: string | null;
+          blockchain_network?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "warranties_work_proof_id_fkey";
+            columns: ["work_proof_id"];
+            isOneToOne: true;
+            referencedRelation: "work_proofs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "warranties_booking_id_fkey";
+            columns: ["booking_id"];
+            isOneToOne: false;
+            referencedRelation: "service_bookings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "warranties_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "warranties_customer_id_fkey";
+            columns: ["customer_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "warranties_technician_id_fkey";
+            columns: ["technician_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       escrow_ledger: {
         Row: {
           id: string;
@@ -865,6 +1044,33 @@ export type Database = {
           similarity: number;
         }[];
       };
+      submit_work_proof: {
+        Args: { p_kind: string; p_target: string; p_media: string[]; p_notes: string };
+        Returns: string;
+      };
+      confirm_work_proof: {
+        Args: { p_kind: string; p_target: string };
+        Returns: string;
+      };
+      mark_warranty_anchored: {
+        Args: { p_warranty: string; p_tx_hash: string; p_block_number: number; p_block_timestamp: string; p_network: string };
+        Returns: undefined;
+      };
+      mark_warranty_anchor_failed: {
+        Args: { p_warranty: string };
+        Returns: undefined;
+      };
+      get_public_warranty: {
+        Args: { p_id: string };
+        Returns: Json;
+      };
+      warranty_proof_hash: {
+        Args: {
+          p_kind: string; p_target: string; p_customer: string; p_technician: string | null;
+          p_device: string; p_notes: string; p_media: string[]; p_confirmed_at: string;
+        };
+        Returns: string;
+      };
       set_site_review_hidden: {
         Args: { review: string; hidden: boolean };
         Returns: undefined;
@@ -888,10 +1094,20 @@ export type Database = {
         | "confirmed"
         | "dibayar_escrow"
         | "in_progress"
+        | "menunggu_konfirmasi"
         | "completed"
         | "cancelled";
-      order_status: "pending" | "dibayar_escrow" | "paid" | "shipped" | "delivered" | "cancelled";
+      order_status:
+        | "pending"
+        | "dibayar_escrow"
+        | "paid"
+        | "shipped"
+        | "menunggu_konfirmasi"
+        | "delivered"
+        | "cancelled";
       escrow_status: "held" | "released_partial" | "released_full" | "refunded";
+      warranty_status: "active" | "expired" | "claimed" | "void";
+      blockchain_status: "pending" | "queued" | "confirmed" | "failed";
     };
     CompositeTypes: {
       [_ in never]: never;

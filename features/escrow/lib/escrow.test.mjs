@@ -65,6 +65,13 @@ test("allowedEscrowActions: tickets release partly while working, fully when com
   assert.equal(allowedEscrowActions(t({ technician_released: 179999 }), "in_progress").partial, false);
 });
 
+test("allowedEscrowActions: a ticket waiting for the customer's confirmation can still be part-released or refunded", () => {
+  const t = (o) => ({ ...row({}), order_id: null, ...o });
+  const waiting = allowedEscrowActions(t(), "menunggu_konfirmasi");
+  assert.deepEqual({ full: waiting.full, partial: waiting.partial, refund: waiting.refund }, { full: false, partial: true, refund: true });
+  assert.match(waiting.hint, /otomatis/);
+});
+
 test("allowedEscrowActions: finished rows offer nothing, refund-needed rows only refund", () => {
   const none = { full: false, partial: false, refund: false };
   for (const status of ["released_full", "refunded"]) {

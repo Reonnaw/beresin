@@ -31,16 +31,27 @@ export function allowedEscrowActions(row: EscrowRow, parentStatus: string | null
   if (isOrder) {
     const refund = parentStatus === "dibayar_escrow" || parentStatus === "paid" || parentStatus === "cancelled";
     if (parentStatus === "delivered") return { ...none, full: true, hint: "" };
-    return { ...none, refund, hint: "Dana dirilis setelah pesanan diterima pelanggan." };
+    return { ...none, refund, hint: "Dana dirilis saat pelanggan mengonfirmasi penerimaan." };
   }
 
-  const refund = parentStatus === "dibayar_escrow" || parentStatus === "in_progress" || parentStatus === "cancelled";
-  const working = parentStatus === "in_progress" || parentStatus === "completed";
+  // A ticket waiting for the customer's confirmation (menunggu_konfirmasi) can still be refunded if the work is disputed.
+  const refund =
+    parentStatus === "dibayar_escrow" ||
+    parentStatus === "in_progress" ||
+    parentStatus === "menunggu_konfirmasi" ||
+    parentStatus === "cancelled";
+  const working = parentStatus === "in_progress" || parentStatus === "menunggu_konfirmasi" || parentStatus === "completed";
   return {
     full: parentStatus === "completed",
     // A partial release must leave something behind, so it needs more than 1 rupiah of the share still held.
     partial: working && remaining > 1,
     refund,
-    hint: working ? "" : "Rilis dibuka setelah teknisi mulai mengerjakan.",
+    // The customer's confirmation releases the rest by itself; this is only for what must happen sooner.
+    hint:
+      parentStatus === "menunggu_konfirmasi"
+        ? "Sisa dana dirilis otomatis saat pelanggan mengonfirmasi bukti kerja."
+        : working
+          ? ""
+          : "Rilis dibuka setelah teknisi mulai mengerjakan.",
   };
 }

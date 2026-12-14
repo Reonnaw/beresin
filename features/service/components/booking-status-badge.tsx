@@ -7,6 +7,7 @@ const TONES = {
   confirmed: "neutral",
   dibayar_escrow: "success",
   in_progress: "accent",
+  menunggu_konfirmasi: "accent",
   completed: "success",
   cancelled: "danger",
 } as const satisfies Record<BookingStatus, BadgeTone>;

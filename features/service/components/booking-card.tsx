@@ -1,7 +1,11 @@
+import Link from "next/link";
+
 import { Card } from "@/components/ui/card";
+import { actionLinkStyles } from "@/components/ui/text-link";
 import { PayButton } from "@/features/payments/components/pay-button";
 import { BookingStatusBadge } from "@/features/service/components/booking-status-badge";
 import { BookingStatusSteps } from "@/features/service/components/booking-status-steps";
+import { ProofReview } from "@/features/warranty/components/proof-review";
 import { cn } from "@/lib/cn";
 import { MODULE_LABELS } from "@/lib/constants/modules";
 import { SERVICE_TYPE_LABELS } from "@/lib/constants/service";
@@ -12,9 +16,11 @@ type BookingCardProps = {
   booking: ServiceBooking;
   findings: DiagnosticIssue[];
   highlighted: boolean;
+  /** Set once the customer confirmed the work and the warranty was issued. */
+  warrantyId?: string;
 };
 
-export function BookingCard({ booking, findings, highlighted }: BookingCardProps) {
+export function BookingCard({ booking, findings, highlighted, warrantyId }: BookingCardProps) {
   // Same rules as create_payment_transaction: confirmed, a technician, and a quote.
   const quoted = (booking.estimated_cost ?? 0) > 0;
   const payable = booking.status === "confirmed" && quoted && booking.technician_id !== null;
@@ -81,6 +87,15 @@ export function BookingCard({ booking, findings, highlighted }: BookingCardProps
         <p className="border-t border-border pt-4 text-sm text-muted">
           Tiket sudah dikonfirmasi. Tombol bayar muncul setelah teknisi ditugaskan.
         </p>
+      )}
+      {booking.status === "menunggu_konfirmasi" && <ProofReview kind="booking" targetId={booking.id} canConfirm workerLabel="Teknisi" />}
+      {booking.status === "completed" && warrantyId && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          <p className="text-sm text-muted">Pekerjaan dikonfirmasi. Garansi jasa 30 hari sudah berlaku.</p>
+          <Link href={`/account/warranties/${warrantyId}`} className={actionLinkStyles}>
+            Lihat kartu garansi
+          </Link>
+        </div>
       )}
       {booking.status === "dibayar_escrow" && (
         <p className="border-t border-border pt-4 text-sm text-muted">

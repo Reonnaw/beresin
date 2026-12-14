@@ -7,6 +7,8 @@ export type ServiceType = Enums<"service_type">;
 export type BookingStatus = Enums<"booking_status">;
 export type OrderStatus = Enums<"order_status">;
 export type EscrowStatus = Enums<"escrow_status">;
+export type WarrantyStatus = Enums<"warranty_status">;
+export type BlockchainStatus = Enums<"blockchain_status">;
 
 export type Profile = Tables<"profiles">;
 export type DiagnosticIssue = Tables<"diagnostic_issues">;
@@ -20,6 +22,8 @@ export type PaymentTransaction = Tables<"payment_transactions">;
 export type EscrowLedgerEntry = Tables<"escrow_ledger">;
 export type EscrowMovement = Tables<"escrow_movements">;
 export type TechnicianPayout = Tables<"technician_payouts">;
+export type WorkProof = Tables<"work_proofs">;
+export type Warranty = Tables<"warranties">;
 
 export type OrderWithItems = Order & {
   order_items: (OrderItem & { spare_parts: SparePart })[];

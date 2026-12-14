@@ -28,8 +28,12 @@ test("revenue is grouped by Jakarta day, with empty days kept", () => {
 
 test("orders and bookings only move along their flow", () => {
   assert.deepEqual(statusesBefore(ORDER_FLOW, "shipped"), ["dibayar_escrow", "paid"]);
+  // Finishing needs proof and the customer's confirmation: no admin button leads to completed, delivered, or the waiting state.
+  assert.deepEqual(statusesBefore(BOOKING_FLOW, "completed"), []);
+  assert.deepEqual(statusesBefore(ORDER_FLOW, "delivered"), []);
+  assert.deepEqual(statusesBefore(BOOKING_FLOW, "menunggu_konfirmasi"), []);
+  assert.deepEqual(statusesBefore(ORDER_FLOW, "menunggu_konfirmasi"), []);
   assert.deepEqual(statusesBefore(ORDER_FLOW, "cancelled"), ["pending", "paid"]);
-  assert.deepEqual(statusesBefore(BOOKING_FLOW, "completed"), ["in_progress"]);
   assert.deepEqual(statusesBefore(ORDER_FLOW, "pending"), []);
   // Payment states are only ever set by the payment system, never by an admin button.
   assert.deepEqual(statusesBefore(ORDER_FLOW, "paid"), []);

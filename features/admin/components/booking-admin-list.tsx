@@ -9,6 +9,7 @@ import { type AdminBooking, getAdminBookings, getTechnicians } from "@/features/
 import { requireAdmin } from "@/features/auth/services/auth-service";
 import { getDiagnosticIssues } from "@/features/diagnostic/services/diagnostic-service";
 import { BookingStatusBadge } from "@/features/service/components/booking-status-badge";
+import { WorkProofForm } from "@/features/warranty/components/work-proof-form";
 import { readFindingIssueIds } from "@/features/service/lib/diagnosis-snapshot";
 import { BOOKING_STATUS_FLOW, BOOKING_STATUS_LABELS, SERVICE_TYPE_LABELS } from "@/lib/constants/service";
 import { formatDateTime, formatRupiah, formatShortId } from "@/lib/format";
@@ -23,7 +24,8 @@ const ACTION_LABELS = {
   confirmed: "Konfirmasi jadwal",
   dibayar_escrow: "",
   in_progress: "Mulai kerjakan",
-  completed: "Selesai",
+  menunggu_konfirmasi: "",
+  completed: "",
   cancelled: "Batalkan",
 } as const satisfies Record<BookingStatus, string>;
 
@@ -84,6 +86,16 @@ function BookingRow({
           />
         )}
       </div>
+      {(booking.status === "in_progress" || booking.status === "menunggu_konfirmasi") && (
+        <details className="md:col-span-3">
+          <summary className="cursor-pointer text-sm font-semibold">
+            {booking.status === "in_progress" ? "Unggah bukti kerja" : "Bukti kerja terkirim, menunggu konfirmasi pelanggan"}
+          </summary>
+          <div className="pt-4">
+            <WorkProofForm kind="booking" targetId={booking.id} resubmitting={booking.status === "menunggu_konfirmasi"} />
+          </div>
+        </details>
+      )}
     </li>
   );
 }

@@ -151,7 +151,7 @@ begin
   perform t_reset();
 
   perform t_as(adm, 'authenticated');
-  update public.service_bookings set status = 'completed' where id = v_b1;
+  perform t_complete('booking', v_b1);
   perform public.release_escrow(v_ledger, 'full', null, 'selesai');
   perform t_reset();
   perform t_assert((select status = 'released_full' and technician_released = 135000 and released_at is not null from public.escrow_ledger where id = v_ledger), 'released_full');
