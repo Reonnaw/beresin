@@ -43,7 +43,28 @@ export async function updateBookingStatus(_: AdminFormState, formData: FormData)
     .eq("id", id)
     .in("status", from)
     .select("id");
-  if (error) return { error: FAILED };
+  // P0001 carries the database's own explanation, e.g. a ticket that must be paid before work starts.
+  if (error) return { error: error.code === "P0001" ? error.message : FAILED };
+  refresh();
+  return data.length === 0 ? { error: MOVED } : { saved: true };
+}
+
+export async function assignTechnician(_: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  await requireAdmin("/admin/bookings");
+  const id = formData.get("id");
+  const raw = String(formData.get("technicianId") ?? "");
+  const technicianId = raw === "" ? null : raw;
+  if (!isUuid(id) || (technicianId !== null && !isUuid(technicianId))) return { error: "Data tidak valid." };
+
+  const supabase = await createClient();
+  // Only before payment starts; the database trigger also checks that the person really is a technician.
+  const { data, error } = await supabase
+    .from("service_bookings")
+    .update({ technician_id: technicianId })
+    .eq("id", id)
+    .in("status", ["pending", "confirmed"])
+    .select("id");
+  if (error) return { error: error.code === "P0001" ? error.message : FAILED };
   refresh();
   return data.length === 0 ? { error: MOVED } : { saved: true };
 }

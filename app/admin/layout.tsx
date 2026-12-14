@@ -8,6 +8,7 @@ const ADMIN_NAV = [
   { href: "/admin", label: "Antrean" },
   { href: "/admin/orders", label: "Pesanan" },
   { href: "/admin/bookings", label: "Servis" },
+  { href: "/admin/escrow", label: "Escrow" },
   { href: "/admin/parts", label: "Stok" },
   { href: "/admin/reviews", label: "Ulasan" },
 ] as const;

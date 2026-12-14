@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   experimental: {
     agentFeedback: true,
+    // Transfer proofs (up to 5 MB) are uploaded through a Server Action; the default limit is 1 MB.
+    serverActions: { bodySizeLimit: "6mb" },
   },
   images: { formats: ["image/avif", "image/webp"] },
   cacheComponents: true,

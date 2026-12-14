@@ -4,6 +4,7 @@ import type { OrderStatus } from "@/types/domain";
 
 const TONES = {
   pending: "accent",
+  dibayar_escrow: "success",
   paid: "success",
   shipped: "neutral",
   delivered: "success",

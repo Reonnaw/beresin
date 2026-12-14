@@ -10,7 +10,7 @@ language: id
 
 Dokumentasi ini disusun dari aplikasi yang tersedia. Hal berikut belum tertulis sehingga asisten tidak boleh mengarang jawabannya:
 
-- Cara membayar pesanan: pembayaran online belum tersedia di aplikasi, dan langkah pembayaran manual belum dijelaskan.
+- Metode pembayaran yang aktif di akun Midtrans toko dan cara pengembalian dana (refund) diproses admin: belum dijelaskan rinci.
 - Biaya dan lama pengiriman part.
 - Pembatalan atau penjadwalan ulang tiket servis oleh pengguna.
 - Lokasi workshop, nama teknisi, nomor kontak, dan jam operasional di luar jam layanan booking.

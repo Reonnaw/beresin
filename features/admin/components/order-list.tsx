@@ -1,5 +1,8 @@
+import Link from "next/link";
+
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterChip } from "@/components/ui/filter-chip";
+import { inlineLinkStyles } from "@/components/ui/text-link";
 import { updateOrderStatus } from "@/features/admin/actions";
 import { CustomerContact } from "@/features/admin/components/customer-contact";
 import { StatusActions } from "@/features/admin/components/status-actions";
@@ -15,7 +18,8 @@ import type { OrderStatus } from "@/types/domain";
 /** Button text for moving an order into each status. */
 const ACTION_LABELS = {
   pending: "",
-  paid: "Tandai dibayar",
+  dibayar_escrow: "",
+  paid: "",
   shipped: "Tandai dikirim",
   delivered: "Tandai diterima",
   cancelled: "Batalkan",
@@ -46,6 +50,15 @@ function OrderRow({ order }: { order: AdminOrder }) {
         </div>
         {order.status === "cancelled" && order.paid_at && (
           <p className="text-sm text-danger">Sudah dibayar, dana perlu dikembalikan.</p>
+        )}
+        {order.status === "dibayar_escrow" && (
+          <p className="text-sm text-muted">
+            Dana ditahan di escrow. Refund atau pembatalan lewat{" "}
+            <Link href="/admin/escrow" className={inlineLinkStyles}>
+              halaman Escrow
+            </Link>
+            .
+          </p>
         )}
         {options.length > 0 && (
           <StatusActions

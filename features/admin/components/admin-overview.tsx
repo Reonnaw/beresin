@@ -52,7 +52,7 @@ export async function AdminOverview() {
   await requireAdmin("/admin");
   const now = new Date();
   const [paid, pendingBookings, parts, payments] = await Promise.all([
-    getAdminOrders("paid"),
+    getAdminOrders(["paid", "dibayar_escrow"]),
     getAdminBookings("pending"),
     getAdminParts(),
     getPayments(now, REVENUE_DAYS),
@@ -65,7 +65,7 @@ export async function AdminOverview() {
         {/* The lists arrive newest first; work starts with whoever has waited longest. */}
         <Queue
           title="Siap dikirim"
-          href="/admin/orders?status=paid"
+          href="/admin/orders?status=dibayar_escrow"
           empty="Semua pesanan yang dibayar sudah dikirim."
           items={paid.toReversed().map((order) => ({
             id: order.id,
