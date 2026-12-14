@@ -655,6 +655,86 @@ export type Database = {
           },
         ];
       };
+      warranty_claims: {
+        Row: {
+          id: string;
+          warranty_id: string;
+          claimant_id: string;
+          complaint_description: string;
+          evidence_urls: string[];
+          status: Database["public"]["Enums"]["warranty_claim_status"];
+          rework_booking_id: string | null;
+          technician_notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          warranty_id: string;
+          claimant_id: string;
+          complaint_description: string;
+          evidence_urls?: string[];
+          status?: Database["public"]["Enums"]["warranty_claim_status"];
+          rework_booking_id?: string | null;
+          technician_notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          warranty_id?: string;
+          claimant_id?: string;
+          complaint_description?: string;
+          evidence_urls?: string[];
+          status?: Database["public"]["Enums"]["warranty_claim_status"];
+          rework_booking_id?: string | null;
+          technician_notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "warranty_claims_warranty_id_fkey";
+            columns: ["warranty_id"];
+            isOneToOne: false;
+            referencedRelation: "warranties";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "warranty_claims_rework_booking_id_fkey";
+            columns: ["rework_booking_id"];
+            isOneToOne: false;
+            referencedRelation: "service_bookings";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          id: string;
+          user_id: string;
+          kind: string;
+          title: string;
+          body: string | null;
+          link: string | null;
+          read_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          kind: string;
+          title: string;
+          body?: string | null;
+          link?: string | null;
+          read_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          read_at?: string | null;
+        };
+        Relationships: [];
+      };
       warranties: {
         Row: {
           id: string;
@@ -1061,8 +1141,20 @@ export type Database = {
         Returns: undefined;
       };
       get_public_warranty: {
-        Args: { p_id: string };
+        Args: { p_warranty_id: string };
         Returns: Json;
+      };
+      get_public_warranty_media: {
+        Args: { p_warranty_id: string };
+        Returns: string[] | null;
+      };
+      submit_warranty_claim: {
+        Args: { p_warranty: string; p_description: string; p_evidence?: string[] };
+        Returns: string;
+      };
+      review_warranty_claim: {
+        Args: { p_claim: string; p_action: string; p_notes?: string | null; p_scheduled_at?: string | null };
+        Returns: string;
       };
       warranty_proof_hash: {
         Args: {
@@ -1108,6 +1200,7 @@ export type Database = {
       escrow_status: "held" | "released_partial" | "released_full" | "refunded";
       warranty_status: "active" | "expired" | "claimed" | "void";
       blockchain_status: "pending" | "queued" | "confirmed" | "failed";
+      warranty_claim_status: "submitted" | "reviewing" | "approved_rework" | "rejected" | "resolved";
     };
     CompositeTypes: {
       [_ in never]: never;

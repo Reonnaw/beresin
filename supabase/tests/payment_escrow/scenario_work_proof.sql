@@ -162,8 +162,9 @@ begin
   v_json := public.get_public_warranty(v_w);
   perform t_reset();
   perform t_assert(v_json ->> 'warranty_code' = (select warranty_code from public.warranties where id = v_w) and v_json ->> 'effective_status' = 'active', 'anyone with the link can look the warranty up');
-  perform t_assert(v_json ->> 'customer_initials' ~ '^[A-Z]\.( [A-Z]\.)?$' and v_json ->> 'technician_initials' ~ '^[A-Z]\.( [A-Z]\.)?$', 'only initials are public');
-  perform t_assert(v_json::text not like '%Cust Satu%' and v_json::text not like '%Tekno Satu%' and v_json::text not like '%bookings/%' and v_json::text not like '%@%', 'no names, files or e-mails in the public payload');
+  perform t_assert(v_json ->> 'customer_initials' ~ '^[A-Z]\.( [A-Z]\.)?$', 'the customer is public as initials only');
+  perform t_assert(v_json ->> 'technician_name' = 'Tekno Satu', 'the responsible technician is named (F7)');
+  perform t_assert(v_json::text not like '%Cust Satu%' and v_json::text not like '%bookings/%' and v_json::text not like '%@%', 'no customer name, files or e-mails in the public payload');
   perform t_assert(v_json ->> 'tx_hash' = '0x' || repeat('a', 64) and v_json ->> 'proof_hash' = v_hash, 'public payload carries hash and chain data');
   perform t_as(null, 'anon');
   perform t_assert(public.get_public_warranty(gen_random_uuid()) is null, 'unknown id gives nothing');
