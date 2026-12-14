@@ -5,6 +5,7 @@ import type { BookingStatus } from "@/types/domain";
 const TONES = {
   pending: "neutral",
   confirmed: "neutral",
+  dibayar_escrow: "success",
   in_progress: "accent",
   completed: "success",
   cancelled: "danger",

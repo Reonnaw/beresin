@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import { PayButton } from "@/features/payments/components/pay-button";
 import { BookingStatusBadge } from "@/features/service/components/booking-status-badge";
 import { BookingStatusSteps } from "@/features/service/components/booking-status-steps";
 import { cn } from "@/lib/cn";
@@ -14,6 +15,11 @@ type BookingCardProps = {
 };
 
 export function BookingCard({ booking, findings, highlighted }: BookingCardProps) {
+  // Same rules as create_payment_transaction: confirmed, a technician, and a quote.
+  const quoted = (booking.estimated_cost ?? 0) > 0;
+  const payable = booking.status === "confirmed" && quoted && booking.technician_id !== null;
+  const waitingForTechnician = booking.status === "confirmed" && quoted && booking.technician_id === null;
+
   return (
     <Card
       id={`booking-${booking.id}`}
@@ -58,6 +64,29 @@ export function BookingCard({ booking, findings, highlighted }: BookingCardProps
           )}
         </dd>
       </dl>
+
+      {payable && (
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
+          <div>
+            <p className="text-sm text-muted">Dibayar di muka, ditahan aman di escrow</p>
+            <p className="text-xl font-semibold tabular-nums">{formatRupiah(booking.estimated_cost ?? 0)}</p>
+            <p className="max-w-sm text-xs text-muted">
+              Sebesar estimasi tertinggi. Dana baru diteruskan ke teknisi setelah servis berjalan dan selesai.
+            </p>
+          </div>
+          <PayButton kind="booking" targetId={booking.id} />
+        </div>
+      )}
+      {waitingForTechnician && (
+        <p className="border-t border-border pt-4 text-sm text-muted">
+          Tiket sudah dikonfirmasi. Tombol bayar muncul setelah teknisi ditugaskan.
+        </p>
+      )}
+      {booking.status === "dibayar_escrow" && (
+        <p className="border-t border-border pt-4 text-sm text-muted">
+          Pembayaran diterima dan ditahan aman di escrow. Teknisi mulai mengerjakan sesuai jadwal.
+        </p>
+      )}
     </Card>
   );
 }

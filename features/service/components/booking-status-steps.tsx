@@ -10,7 +10,7 @@ export function BookingStatusSteps({ status }: { status: BookingStatus }) {
   const current = BOOKING_STATUS_FLOW.indexOf(status);
 
   return (
-    <ol className="grid grid-cols-4 gap-1" aria-label="Progres servis">
+    <ol className="grid grid-cols-5 gap-1" aria-label="Progres servis">
       {BOOKING_STATUS_FLOW.map((step, index) => {
         const done = index < current || status === "completed";
         const active = index === current && status !== "completed";

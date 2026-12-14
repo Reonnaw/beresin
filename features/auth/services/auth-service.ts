@@ -36,6 +36,13 @@ export async function requireUser(returnTo: string): Promise<CurrentUser> {
   return user;
 }
 
+/** For the technician dashboard. Everyone else gets a 404, so it does not announce itself. */
+export async function requireTechnician(returnTo: string): Promise<CurrentUser> {
+  const user = await requireUser(returnTo);
+  if (user.role !== "technician") notFound();
+  return user;
+}
+
 /** For every admin page and action. Customers get a 404, so the admin area does not announce itself. */
 export async function requireAdmin(returnTo: string): Promise<CurrentUser> {
   const user = await requireUser(returnTo);

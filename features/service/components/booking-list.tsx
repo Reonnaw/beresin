@@ -6,6 +6,7 @@ import { scrollMotion } from "@/components/ui/motion";
 import { requireUser } from "@/features/auth/services/auth-service";
 import { getDiagnosticIssues } from "@/features/diagnostic/services/diagnostic-service";
 import { BookingCard } from "@/features/service/components/booking-card";
+import { RefreshWhilePending } from "@/features/payments/components/refresh-while-pending";
 import { readFindingIssueIds } from "@/features/service/lib/diagnosis-snapshot";
 import { getMyBookings } from "@/features/service/services/booking-service";
 import { firstParam } from "@/lib/search-params";
@@ -22,6 +23,8 @@ export async function BookingList({
     getDiagnosticIssues(),
   ]);
   const justBooked = firstParam(params.booking);
+  const returnedFromPayment =
+    firstParam(params.payment) === "finish" && bookings.some((b) => b.id === justBooked && b.status === "confirmed");
 
   if (bookings.length === 0) {
     return (
@@ -41,7 +44,15 @@ export async function BookingList({
 
   return (
     <div className="flex flex-col gap-4">
-      {bookings.some((b) => b.id === justBooked) && (
+      {returnedFromPayment && (
+        <>
+          <RefreshWhilePending />
+          <p role="status" className="rounded-sm border border-border bg-surface-muted p-3 text-sm text-muted">
+            Kami sedang memverifikasi pembayaranmu. Halaman ini diperbarui otomatis begitu Midtrans mengonfirmasi.
+          </p>
+        </>
+      )}
+      {!returnedFromPayment && firstParam(params.payment) !== "finish" && bookings.some((b) => b.id === justBooked) && (
         <p role="status" className="rounded-sm border border-success/30 bg-success/10 p-3 text-sm text-success">
           Booking berhasil dibuat. Teknisi akan mengonfirmasi jadwal kamu.
         </p>

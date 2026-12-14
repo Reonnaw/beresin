@@ -8,12 +8,13 @@ import type { BookingStatus, OrderStatus, SiteReview, SparePart } from "@/types/
 const LIST_LIMIT = 100;
 
 /** RLS lets only admins read other people's rows; pages also call requireAdmin first. */
-export async function getAdminOrders(status?: OrderStatus) {
+export async function getAdminOrders(status?: OrderStatus | readonly OrderStatus[]) {
   const supabase = await createClient();
   let query = supabase
     .from("orders")
     .select("*, profiles(full_name, phone), order_items(id, quantity, spare_parts(name))");
-  if (status) query = query.eq("status", status);
+  if (Array.isArray(status)) query = query.in("status", status);
+  else if (status) query = query.eq("status", status as OrderStatus);
   const { data, error } = await query.order("created_at", { ascending: false }).limit(LIST_LIMIT);
   if (error) throw new Error(`Gagal memuat pesanan: ${error.message}`);
   return data;
@@ -24,10 +25,24 @@ export async function getAdminBookings(status?: BookingStatus) {
   let query = supabase
     .from("service_bookings")
     // Bookings point at profiles twice (customer and technician), so the relation has to be named.
-    .select("*, profiles!service_bookings_user_id_fkey(full_name, phone)");
+    .select(
+      "*, profiles!service_bookings_user_id_fkey(full_name, phone), technician:profiles!service_bookings_technician_id_fkey(full_name)",
+    );
   if (status) query = query.eq("status", status);
   const { data, error } = await query.order("scheduled_at", { ascending: false }).limit(LIST_LIMIT);
   if (error) throw new Error(`Gagal memuat booking: ${error.message}`);
+  return data;
+}
+
+/** Admins can read every profile, so this is the pick-list for assigning tickets. */
+export async function getTechnicians() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, full_name, phone")
+    .eq("role", "technician")
+    .order("full_name");
+  if (error) throw new Error(`Gagal memuat teknisi: ${error.message}`);
   return data;
 }
 

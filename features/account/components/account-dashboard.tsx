@@ -21,8 +21,13 @@ function nextStep(orders: OrderWithItems[], bookings: ServiceBooking[]): string 
   const unpaid = orders.filter((order) => order.status === "pending").length;
   if (unpaid > 0) return `${unpaid} pesanan menunggu pembayaran.`;
 
+  const payableTickets = bookings.filter(
+    (booking) => booking.status === "confirmed" && booking.technician_id !== null && (booking.estimated_cost ?? 0) > 0,
+  ).length;
+  if (payableTickets > 0) return `${payableTickets} tiket servis siap dibayar.`;
+
   const visit = bookings
-    .filter((booking) => booking.status === "pending" || booking.status === "confirmed")
+    .filter((booking) => booking.status === "pending" || booking.status === "confirmed" || booking.status === "dibayar_escrow")
     .toSorted((a, b) => a.scheduled_at.localeCompare(b.scheduled_at))[0];
   if (visit) return `Servis berikutnya ${formatDateTime(visit.scheduled_at)} WIB.`;
   return "Tidak ada yang menunggu tindakanmu.";

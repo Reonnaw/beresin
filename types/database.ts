@@ -489,11 +489,355 @@ export type Database = {
           },
         ];
       };
+      payment_transactions: {
+        Row: {
+          id: string;
+          order_id: string | null;
+          booking_id: string | null;
+          user_id: string;
+          technician_id: string | null;
+          midtrans_order_id: string;
+          midtrans_transaction_id: string | null;
+          snap_token: string | null;
+          snap_redirect_url: string | null;
+          payment_type: string | null;
+          transaction_status: string;
+          fraud_status: string | null;
+          gross_amount: number;
+          raw_webhook_payload: Json | null;
+          expires_at: string | null;
+          paid_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          order_id?: string | null;
+          booking_id?: string | null;
+          user_id: string;
+          technician_id?: string | null;
+          midtrans_order_id: string;
+          midtrans_transaction_id?: string | null;
+          snap_token?: string | null;
+          snap_redirect_url?: string | null;
+          payment_type?: string | null;
+          transaction_status?: string;
+          fraud_status?: string | null;
+          gross_amount: number;
+          raw_webhook_payload?: Json | null;
+          expires_at?: string | null;
+          paid_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          order_id?: string | null;
+          booking_id?: string | null;
+          user_id?: string;
+          technician_id?: string | null;
+          midtrans_order_id?: string;
+          midtrans_transaction_id?: string | null;
+          snap_token?: string | null;
+          snap_redirect_url?: string | null;
+          payment_type?: string | null;
+          transaction_status?: string;
+          fraud_status?: string | null;
+          gross_amount?: number;
+          raw_webhook_payload?: Json | null;
+          expires_at?: string | null;
+          paid_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_transactions_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payment_transactions_booking_id_fkey";
+            columns: ["booking_id"];
+            isOneToOne: false;
+            referencedRelation: "service_bookings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payment_transactions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payment_transactions_technician_id_fkey";
+            columns: ["technician_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      escrow_ledger: {
+        Row: {
+          id: string;
+          payment_transaction_id: string;
+          order_id: string | null;
+          booking_id: string | null;
+          technician_id: string | null;
+          status: Database["public"]["Enums"]["escrow_status"];
+          total_amount: number;
+          platform_fee: number;
+          technician_amount: number;
+          part_amount: number;
+          technician_released: number;
+          refunded_amount: number | null;
+          needs_refund: boolean;
+          note: string | null;
+          held_at: string;
+          released_at: string | null;
+          refunded_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          payment_transaction_id: string;
+          order_id?: string | null;
+          booking_id?: string | null;
+          technician_id?: string | null;
+          status?: Database["public"]["Enums"]["escrow_status"];
+          total_amount: number;
+          platform_fee: number;
+          technician_amount: number;
+          part_amount: number;
+          technician_released?: number;
+          refunded_amount?: number | null;
+          needs_refund?: boolean;
+          note?: string | null;
+          held_at?: string;
+          released_at?: string | null;
+          refunded_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          payment_transaction_id?: string;
+          order_id?: string | null;
+          booking_id?: string | null;
+          technician_id?: string | null;
+          status?: Database["public"]["Enums"]["escrow_status"];
+          total_amount?: number;
+          platform_fee?: number;
+          technician_amount?: number;
+          part_amount?: number;
+          technician_released?: number;
+          refunded_amount?: number | null;
+          needs_refund?: boolean;
+          note?: string | null;
+          held_at?: string;
+          released_at?: string | null;
+          refunded_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "escrow_ledger_payment_transaction_id_fkey";
+            columns: ["payment_transaction_id"];
+            isOneToOne: true;
+            referencedRelation: "payment_transactions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "escrow_ledger_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "escrow_ledger_booking_id_fkey";
+            columns: ["booking_id"];
+            isOneToOne: false;
+            referencedRelation: "service_bookings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "escrow_ledger_technician_id_fkey";
+            columns: ["technician_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      escrow_movements: {
+        Row: {
+          id: string;
+          ledger_id: string;
+          technician_id: string | null;
+          kind: "held" | "release_partial" | "release_full" | "refund";
+          amount: number;
+          technician_amount: number;
+          actor_id: string | null;
+          note: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          ledger_id: string;
+          technician_id?: string | null;
+          kind: "held" | "release_partial" | "release_full" | "refund";
+          amount: number;
+          technician_amount?: number;
+          actor_id?: string | null;
+          note?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          ledger_id?: string;
+          technician_id?: string | null;
+          kind?: "held" | "release_partial" | "release_full" | "refund";
+          amount?: number;
+          technician_amount?: number;
+          actor_id?: string | null;
+          note?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "escrow_movements_ledger_id_fkey";
+            columns: ["ledger_id"];
+            isOneToOne: false;
+            referencedRelation: "escrow_ledger";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "escrow_movements_technician_id_fkey";
+            columns: ["technician_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "escrow_movements_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      technician_payouts: {
+        Row: {
+          id: string;
+          technician_id: string;
+          amount: number;
+          status: "pending" | "paid" | "cancelled";
+          proof_url: string | null;
+          note: string | null;
+          processed_by: string | null;
+          processed_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          technician_id: string;
+          amount: number;
+          status?: "pending" | "paid" | "cancelled";
+          proof_url?: string | null;
+          note?: string | null;
+          processed_by?: string | null;
+          processed_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          technician_id?: string;
+          amount?: number;
+          status?: "pending" | "paid" | "cancelled";
+          proof_url?: string | null;
+          note?: string | null;
+          processed_by?: string | null;
+          processed_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "technician_payouts_technician_id_fkey";
+            columns: ["technician_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "technician_payouts_processed_by_fkey";
+            columns: ["processed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      is_technician: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      create_payment_transaction: {
+        Args: { p_kind: string; p_target: string };
+        Returns: Json;
+      };
+      attach_snap_token: {
+        Args: { p_payment: string; p_token: string; p_redirect_url: string; p_expires_at: string };
+        Returns: undefined;
+      };
+      fail_payment_attempt: {
+        Args: { p_payment: string };
+        Returns: undefined;
+      };
+      apply_midtrans_notification: {
+        Args: {
+          p_midtrans_order_id: string;
+          p_outcome: string;
+          p_transaction_status: string;
+          p_fraud_status?: string;
+          p_payment_type?: string;
+          p_midtrans_transaction_id?: string;
+          p_gross_amount: number;
+          p_payload: Json;
+          p_platform_fee: number;
+          p_technician_amount: number;
+          p_part_amount: number;
+        };
+        Returns: string;
+      };
+      release_escrow: {
+        Args: { p_ledger: string; p_mode: string; p_amount?: number; p_note?: string };
+        Returns: undefined;
+      };
+      refund_escrow: {
+        Args: { p_ledger: string; p_note?: string };
+        Returns: undefined;
+      };
+      technician_balance: {
+        Args: { p_technician: string };
+        Returns: Json;
+      };
+      record_technician_payout: {
+        Args: { p_technician: string; p_amount: number; p_proof_url: string; p_note?: string };
+        Returns: string;
+      };
       has_purchased: {
         Args: { part: string };
         Returns: boolean;
@@ -542,10 +886,12 @@ export type Database = {
       booking_status:
         | "pending"
         | "confirmed"
+        | "dibayar_escrow"
         | "in_progress"
         | "completed"
         | "cancelled";
-      order_status: "pending" | "paid" | "shipped" | "delivered" | "cancelled";
+      order_status: "pending" | "dibayar_escrow" | "paid" | "shipped" | "delivered" | "cancelled";
+      escrow_status: "held" | "released_partial" | "released_full" | "refunded";
     };
     CompositeTypes: {
       [_ in never]: never;

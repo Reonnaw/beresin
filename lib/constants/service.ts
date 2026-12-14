@@ -10,6 +10,7 @@ export const SERVICE_TYPE_LABELS = {
 export const BOOKING_STATUS_LABELS = {
   pending: "Menunggu konfirmasi",
   confirmed: "Dikonfirmasi",
+  dibayar_escrow: "Dibayar (escrow)",
   in_progress: "Sedang dikerjakan",
   completed: "Selesai",
   cancelled: "Dibatalkan",
@@ -19,6 +20,7 @@ export const BOOKING_STATUS_LABELS = {
 export const BOOKING_STATUS_FLOW = [
   "pending",
   "confirmed",
+  "dibayar_escrow",
   "in_progress",
   "completed",
 ] as const satisfies readonly BookingStatus[];

@@ -3,8 +3,9 @@ import { FilterChip } from "@/components/ui/filter-chip";
 import { updateBookingStatus } from "@/features/admin/actions";
 import { CustomerContact } from "@/features/admin/components/customer-contact";
 import { StatusActions } from "@/features/admin/components/status-actions";
+import { TechnicianAssign } from "@/features/admin/components/technician-assign";
 import { BOOKING_FLOW } from "@/features/admin/lib/status-flow";
-import { type AdminBooking, getAdminBookings } from "@/features/admin/services/admin-service";
+import { type AdminBooking, getAdminBookings, getTechnicians } from "@/features/admin/services/admin-service";
 import { requireAdmin } from "@/features/auth/services/auth-service";
 import { getDiagnosticIssues } from "@/features/diagnostic/services/diagnostic-service";
 import { BookingStatusBadge } from "@/features/service/components/booking-status-badge";
@@ -20,12 +21,25 @@ const STATUSES: readonly BookingStatus[] = [...BOOKING_STATUS_FLOW, "cancelled"]
 const ACTION_LABELS = {
   pending: "",
   confirmed: "Konfirmasi jadwal",
+  dibayar_escrow: "",
   in_progress: "Mulai kerjakan",
   completed: "Selesai",
   cancelled: "Batalkan",
 } as const satisfies Record<BookingStatus, string>;
 
-function BookingRow({ booking, findings }: { booking: AdminBooking; findings: string[] }) {
+type Technician = Awaited<ReturnType<typeof getTechnicians>>[number];
+
+function BookingRow({
+  booking,
+  findings,
+  technicians,
+}: {
+  booking: AdminBooking;
+  findings: string[];
+  technicians: Technician[];
+}) {
+  // Once payment starts the technician is fixed: the escrow split already names them.
+  const canAssign = booking.status === "pending" || booking.status === "confirmed";
   const options = BOOKING_FLOW[booking.status].map((status) => ({ status, label: ACTION_LABELS[status] }));
   return (
     <li className="grid gap-x-8 gap-y-3 py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_16rem]">
@@ -44,9 +58,23 @@ function BookingRow({ booking, findings }: { booking: AdminBooking; findings: st
           <p className="text-muted tabular-nums">Estimasi sampai {formatRupiah(booking.estimated_cost)}</p>
         )}
         {booking.notes && <p className="whitespace-pre-line text-muted">Catatan: {booking.notes}</p>}
+        {!canAssign && (
+          <p className="text-muted">Teknisi: {booking.technician?.full_name ?? "belum ditugaskan"}</p>
+        )}
       </div>
       <div className="flex flex-col items-start gap-2">
         <BookingStatusBadge status={booking.status} />
+        {canAssign && (
+          <TechnicianAssign
+            bookingId={booking.id}
+            subject={`tiket ${formatShortId(booking.id)}`}
+            current={booking.technician_id}
+            technicians={technicians}
+          />
+        )}
+        {booking.status === "dibayar_escrow" && (
+          <p className="text-sm text-muted">Dana ditahan di escrow. Pembatalan lewat refund di halaman Escrow.</p>
+        )}
         {options.length > 0 && (
           <StatusActions
             id={booking.id}
@@ -68,7 +96,11 @@ export async function BookingAdminList({
   await requireAdmin("/admin/bookings");
   const requested = firstParam((await searchParams).status);
   const status = STATUSES.find((value) => value === requested);
-  const [bookings, issues] = await Promise.all([getAdminBookings(status), getDiagnosticIssues()]);
+  const [bookings, issues, technicians] = await Promise.all([
+    getAdminBookings(status),
+    getDiagnosticIssues(),
+    getTechnicians(),
+  ]);
   const titles = new Map(issues.map((issue) => [issue.id, issue.title]));
 
   return (
@@ -96,6 +128,7 @@ export async function BookingAdminList({
               key={booking.id}
               booking={booking}
               findings={readFindingIssueIds(booking.diagnosis).flatMap((id) => titles.get(id) ?? [])}
+              technicians={technicians}
             />
           ))}
         </ul>

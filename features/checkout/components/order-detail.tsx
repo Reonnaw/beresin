@@ -7,6 +7,8 @@ import { requireUser } from "@/features/auth/services/auth-service";
 import { ClearCart } from "@/features/checkout/components/clear-cart";
 import { OrderStatusBadge } from "@/features/checkout/components/order-status-badge";
 import { getOrder } from "@/features/checkout/services/order-service";
+import { PayButton } from "@/features/payments/components/pay-button";
+import { RefreshWhilePending } from "@/features/payments/components/refresh-while-pending";
 import { formatDateTime, formatRupiah, formatShortId } from "@/lib/format";
 import { firstParam } from "@/lib/search-params";
 import type { OrderWithItems } from "@/types/domain";
@@ -16,6 +18,8 @@ function statusMessage(order: OrderWithItems): string {
   switch (order.status) {
     case "pending":
       return "Pesananmu tercatat dan stoknya sudah kami sisihkan. Part dikirim setelah pembayaran diterima.";
+    case "dibayar_escrow":
+      return "Pembayaran diterima dan ditahan aman di escrow Beresin. Part sedang kami siapkan; dana baru diteruskan setelah pesanan kamu terima.";
     case "paid":
       return "Pembayaran diterima. Part sedang kami siapkan untuk dikirim.";
     case "shipped":
@@ -38,13 +42,13 @@ export async function OrderDetail({
 }) {
   const { id } = await params;
   const user = await requireUser(`/account/orders/${id}`);
-  const order = await getOrder(id);
+  const [order, query] = await Promise.all([getOrder(id), searchParams]);
   // Admins can read every order through RLS, but this page is the buyer's.
   if (!order || order.user_id !== user.id) notFound();
 
   return (
     <div className="flex flex-col gap-8">
-      {firstParam((await searchParams).new) && <ClearCart />}
+      {firstParam(query.new) && <ClearCart />}
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-3xl font-extrabold tabular-nums sm:text-4xl">Pesanan {formatShortId(order.id)}</h1>
@@ -59,8 +63,16 @@ export async function OrderDetail({
             <p className="text-sm text-muted">Yang harus dibayar</p>
             <p className="text-2xl font-semibold tabular-nums">{formatRupiah(order.total_amount)}</p>
           </div>
-          <p className="max-w-xs text-sm text-muted">Pembayaran online belum tersedia.</p>
+          <PayButton kind="order" targetId={order.id} />
         </Card>
+      )}
+      {order.status === "pending" && firstParam(query.payment) === "finish" && (
+        <>
+          <RefreshWhilePending />
+          <p role="status" className="rounded-sm border border-border bg-surface-muted p-3 text-sm text-muted">
+            Kami sedang memverifikasi pembayaranmu. Halaman ini diperbarui otomatis begitu Midtrans mengonfirmasi.
+          </p>
+        </>
       )}
 
       <section aria-labelledby="order-items" className="flex flex-col gap-3">
