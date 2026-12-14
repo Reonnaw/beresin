@@ -12,6 +12,7 @@ export const BOOKING_STATUS_LABELS = {
   confirmed: "Dikonfirmasi",
   dibayar_escrow: "Dibayar (escrow)",
   in_progress: "Sedang dikerjakan",
+  menunggu_konfirmasi: "Menunggu konfirmasi pelanggan",
   completed: "Selesai",
   cancelled: "Dibatalkan",
 } as const satisfies Record<BookingStatus, string>;
@@ -22,5 +23,6 @@ export const BOOKING_STATUS_FLOW = [
   "confirmed",
   "dibayar_escrow",
   "in_progress",
+  "menunggu_konfirmasi",
   "completed",
 ] as const satisfies readonly BookingStatus[];

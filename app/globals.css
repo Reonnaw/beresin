@@ -311,3 +311,63 @@ body {
     animation: assistant-ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
   }
 }
+
+/*
+ * Printing a warranty card: only the card prints, on A5 landscape, always in light colours (a dark theme would
+ * burn a page of ink). `visibility` rather than `display` so the card keeps its place in the layout.
+ */
+@media print {
+  @page {
+    size: A5 landscape;
+    margin: 10mm;
+  }
+
+  :root {
+    color-scheme: light !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  /* Hidden parts still take up room; without this the page break lands after an empty second page. */
+  header,
+  footer,
+  .assistant-fab {
+    display: none !important;
+  }
+
+  main {
+    min-height: 0 !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .warranty-print,
+  .warranty-print * {
+    visibility: visible !important;
+  }
+
+  .warranty-print {
+    --bg-canvas: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-subtle: #eae5d9;
+    --border-hairline: #9a9486;
+    --text-primary: #14171f;
+    --text-secondary: #3a3f4b;
+    --status-ok-ink: #1b694d;
+    --status-fault-ink: #ab2b2e;
+    color-scheme: light;
+    /* Text colour is inherited from body as an already-resolved value, so it has to be set again here. */
+    color: var(--text-primary);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}

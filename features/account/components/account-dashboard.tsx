@@ -11,6 +11,8 @@ import { SiteReviewForm } from "@/features/reviews/components/site-review-form";
 import { getMySiteReview } from "@/features/reviews/services/site-review-service";
 import { BookingStatusBadge } from "@/features/service/components/booking-status-badge";
 import { getMyBookings } from "@/features/service/services/booking-service";
+import { WarrantyList } from "@/features/warranty/components/warranty-list";
+import { getMyWarranties } from "@/features/warranty/services/warranty-service";
 import { cn } from "@/lib/cn";
 import { SERVICE_TYPE_LABELS } from "@/lib/constants/service";
 import { formatDateTime, formatRupiah } from "@/lib/format";
@@ -25,6 +27,11 @@ function nextStep(orders: OrderWithItems[], bookings: ServiceBooking[]): string 
     (booking) => booking.status === "confirmed" && booking.technician_id !== null && (booking.estimated_cost ?? 0) > 0,
   ).length;
   if (payableTickets > 0) return `${payableTickets} tiket servis siap dibayar.`;
+
+  const toConfirm =
+    orders.filter((order) => order.status === "menunggu_konfirmasi").length +
+    bookings.filter((booking) => booking.status === "menunggu_konfirmasi").length;
+  if (toConfirm > 0) return `${toConfirm} pekerjaan menunggu konfirmasimu.`;
 
   const visit = bookings
     .filter((booking) => booking.status === "pending" || booking.status === "confirmed" || booking.status === "dibayar_escrow")
@@ -73,10 +80,11 @@ function BookingRow({ booking }: { booking: ServiceBooking }) {
 
 export async function AccountDashboard() {
   const user = await requireUser("/account");
-  const [orders, bookings, siteReview] = await Promise.all([
+  const [orders, bookings, siteReview, warranties] = await Promise.all([
     getMyOrders(user.id),
     getMyBookings(user.id),
     getMySiteReview(user.id),
+    getMyWarranties(user.id),
   ]);
 
   return (
@@ -140,6 +148,16 @@ export async function AccountDashboard() {
                 ))}
               </ul>
             )}
+          </section>
+
+          <section aria-labelledby="warranties-title" className="flex flex-col gap-2">
+            <h2 id="warranties-title" className="text-2xl font-bold">
+              Garansi
+            </h2>
+            <WarrantyList
+              warranties={warranties}
+              empty="Kartu garansi terbit setelah kamu mengonfirmasi pekerjaan servis atau pesanan part yang sudah sampai."
+            />
           </section>
         </div>
 

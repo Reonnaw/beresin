@@ -96,7 +96,7 @@ begin
   perform t_as(adm, 'authenticated');
   perform t_denied(format($q$select public.release_escrow(%L, 'full')$q$, (select id from public.escrow_ledger where order_id = v_order)), 'diterima', 'cannot release before delivery');
   update public.orders set status = 'shipped' where id = v_order;
-  update public.orders set status = 'delivered' where id = v_order;
+  perform t_complete('order', v_order);
   perform t_denied(format($q$select public.release_escrow(%L, 'partial', 100)$q$, (select id from public.escrow_ledger where order_id = v_order)), 'bagian teknisi', 'orders have no technician share to part-release');
   perform public.release_escrow((select id from public.escrow_ledger where order_id = v_order), 'full', null, 'barang diterima');
   perform t_denied(format($q$select public.release_escrow(%L, 'full')$q$, (select id from public.escrow_ledger where order_id = v_order)), 'sudah selesai', 'cannot release twice');

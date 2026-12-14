@@ -10,6 +10,7 @@ import { ORDER_FLOW } from "@/features/admin/lib/status-flow";
 import { type AdminOrder, getAdminOrders } from "@/features/admin/services/admin-service";
 import { requireAdmin } from "@/features/auth/services/auth-service";
 import { OrderStatusBadge } from "@/features/checkout/components/order-status-badge";
+import { WorkProofForm } from "@/features/warranty/components/work-proof-form";
 import { ORDER_STATUS_LABELS, ORDER_STATUSES } from "@/lib/constants/orders";
 import { formatDateTime, formatRupiah, formatShortId } from "@/lib/format";
 import { firstParam } from "@/lib/search-params";
@@ -21,7 +22,8 @@ const ACTION_LABELS = {
   dibayar_escrow: "",
   paid: "",
   shipped: "Tandai dikirim",
-  delivered: "Tandai diterima",
+  menunggu_konfirmasi: "",
+  delivered: "",
   cancelled: "Batalkan",
 } as const satisfies Record<OrderStatus, string>;
 
@@ -69,6 +71,16 @@ function OrderRow({ order }: { order: AdminOrder }) {
           />
         )}
       </div>
+      {(order.status === "shipped" || order.status === "menunggu_konfirmasi") && (
+        <details className="md:col-span-3">
+          <summary className="cursor-pointer text-sm font-semibold">
+            {order.status === "shipped" ? "Unggah bukti pengiriman dan pemasangan" : "Bukti terkirim, menunggu konfirmasi pelanggan"}
+          </summary>
+          <div className="pt-4">
+            <WorkProofForm kind="order" targetId={order.id} resubmitting={order.status === "menunggu_konfirmasi"} />
+          </div>
+        </details>
+      )}
     </li>
   );
 }

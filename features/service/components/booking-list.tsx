@@ -9,6 +9,7 @@ import { BookingCard } from "@/features/service/components/booking-card";
 import { RefreshWhilePending } from "@/features/payments/components/refresh-while-pending";
 import { readFindingIssueIds } from "@/features/service/lib/diagnosis-snapshot";
 import { getMyBookings } from "@/features/service/services/booking-service";
+import { getWarrantyIdsByBooking } from "@/features/warranty/services/warranty-service";
 import { firstParam } from "@/lib/search-params";
 
 export async function BookingList({
@@ -22,6 +23,7 @@ export async function BookingList({
     getMyBookings(user.id),
     getDiagnosticIssues(),
   ]);
+  const warrantyIds = await getWarrantyIdsByBooking(bookings.filter((b) => b.status === "completed").map((b) => b.id));
   const justBooked = firstParam(params.booking);
   const returnedFromPayment =
     firstParam(params.payment) === "finish" && bookings.some((b) => b.id === justBooked && b.status === "confirmed");
@@ -63,6 +65,7 @@ export async function BookingList({
             <BookingCard
               booking={booking}
               highlighted={booking.id === justBooked}
+              warrantyId={warrantyIds.get(booking.id)}
               findings={readFindingIssueIds(booking.diagnosis).flatMap((id) => issuesById.get(id) ?? [])}
             />
           </li>

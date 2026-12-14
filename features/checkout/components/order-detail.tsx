@@ -8,6 +8,9 @@ import { ClearCart } from "@/features/checkout/components/clear-cart";
 import { OrderStatusBadge } from "@/features/checkout/components/order-status-badge";
 import { getOrder } from "@/features/checkout/services/order-service";
 import { PayButton } from "@/features/payments/components/pay-button";
+import { ProofReview } from "@/features/warranty/components/proof-review";
+import { getWarrantyIdByOrder } from "@/features/warranty/services/warranty-service";
+import { actionLinkStyles } from "@/components/ui/text-link";
 import { RefreshWhilePending } from "@/features/payments/components/refresh-while-pending";
 import { formatDateTime, formatRupiah, formatShortId } from "@/lib/format";
 import { firstParam } from "@/lib/search-params";
@@ -24,6 +27,8 @@ function statusMessage(order: OrderWithItems): string {
       return "Pembayaran diterima. Part sedang kami siapkan untuk dikirim.";
     case "shipped":
       return "Part sedang dalam perjalanan ke alamatmu.";
+    case "menunggu_konfirmasi":
+      return "Toko sudah mengirim bukti pengiriman. Periksa buktinya, lalu konfirmasi supaya garansi part terbit dan dana diteruskan.";
     case "delivered":
       return "Part sudah diterima. Kamu bisa menulis ulasan di halaman part-nya.";
     case "cancelled":
@@ -42,7 +47,7 @@ export async function OrderDetail({
 }) {
   const { id } = await params;
   const user = await requireUser(`/account/orders/${id}`);
-  const [order, query] = await Promise.all([getOrder(id), searchParams]);
+  const [order, query, warrantyId] = await Promise.all([getOrder(id), searchParams, getWarrantyIdByOrder(id)]);
   // Admins can read every order through RLS, but this page is the buyer's.
   if (!order || order.user_id !== user.id) notFound();
 
@@ -73,6 +78,13 @@ export async function OrderDetail({
             Kami sedang memverifikasi pembayaranmu. Halaman ini diperbarui otomatis begitu Midtrans mengonfirmasi.
           </p>
         </>
+      )}
+
+      {order.status === "menunggu_konfirmasi" && <ProofReview kind="order" targetId={order.id} canConfirm workerLabel="Toko" />}
+      {order.status === "delivered" && warrantyId && (
+        <Link href={`/account/warranties/${warrantyId}`} className={actionLinkStyles}>
+          Lihat kartu garansi part
+        </Link>
       )}
 
       <section aria-labelledby="order-items" className="flex flex-col gap-3">

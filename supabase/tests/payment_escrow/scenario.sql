@@ -8,7 +8,19 @@ end $$;
 -- The scenarios run many "requests" inside one transaction; a real request is its own transaction, so the
 -- transaction-local payment flag would be gone. Simulate that boundary here.
 create function t_reset() returns void language plpgsql as $$
-begin reset role; perform set_config('beresin.payment_rpc', '', true); end $$;
+begin reset role; perform set_config('beresin.payment_rpc', '', true); perform set_config('beresin.warranty_rpc', '', true); end $$;
+-- Since F6 a ticket/order is only completed through confirm_work_proof. These older scenarios test escrow rules,
+-- not the proof flow, so they use this stand-in: a confirmed proof row plus the status change, as the owner.
+create function t_complete(p_kind text, p_id uuid) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.work_proofs (booking_id, order_id, submitted_by, media_urls, action_notes, customer_confirmed_at)
+  values (case when p_kind = 'booking' then p_id end, case when p_kind = 'order' then p_id end,
+    '00000000-0000-0000-0000-00000000000a', array['x/y'], 'catatan uji untuk skenario escrow', now());
+  perform set_config('beresin.warranty_rpc', 'on', true);
+  if p_kind = 'booking' then update public.service_bookings set status = 'completed' where id = p_id;
+  else update public.orders set status = 'delivered' where id = p_id; end if;
+  perform set_config('beresin.warranty_rpc', '', true);
+end $$;
 create function t_assert(ok boolean, label text) returns void language plpgsql as $$
 begin
   if ok is not true then raise exception 'FAIL: %', label; end if;
