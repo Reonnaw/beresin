@@ -14,6 +14,8 @@ import {
   getTechnicianPayouts,
 } from "@/features/escrow/services/escrow-service";
 import { BookingStatusBadge } from "@/features/service/components/booking-status-badge";
+import { ClaimQueue } from "@/features/warranty/components/claim-queue";
+import { NotificationList } from "@/features/warranty/components/notification-list";
 import { WarrantyList } from "@/features/warranty/components/warranty-list";
 import { getTechnicianTickets, getTechnicianWarranties } from "@/features/warranty/services/warranty-service";
 import { cn } from "@/lib/cn";
@@ -61,6 +63,8 @@ export async function TechnicianDashboard() {
         </form>
       </div>
 
+      <NotificationList userId={user.id} />
+
       <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
         <BalanceFigure title="Tertahan" amount={balance.held} note="Masih di escrow, belum bisa dicairkan." />
         <BalanceFigure title="Tersedia" amount={balance.available} note="Sudah dirilis admin, menunggu dicairkan." />
@@ -101,6 +105,13 @@ export async function TechnicianDashboard() {
           Garansi pekerjaanmu
         </h2>
         <WarrantyList warranties={warranties} empty="Garansi muncul di sini setelah pelanggan mengonfirmasi pekerjaanmu." />
+      </section>
+
+      <section aria-labelledby="claims-title" className="flex flex-col gap-2">
+        <h2 id="claims-title" className="text-2xl font-bold">
+          Klaim garansi
+        </h2>
+        <ClaimQueue role="technician" />
       </section>
 
       <section aria-labelledby="movements-title" className="flex flex-col gap-2">

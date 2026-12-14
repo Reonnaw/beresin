@@ -18,9 +18,11 @@ type BookingCardProps = {
   highlighted: boolean;
   /** Set once the customer confirmed the work and the warranty was issued. */
   warrantyId?: string;
+  /** Code of the warranty whose approved claim opened this ticket: a free repeat service. */
+  reworkCode?: string;
 };
 
-export function BookingCard({ booking, findings, highlighted, warrantyId }: BookingCardProps) {
+export function BookingCard({ booking, findings, highlighted, warrantyId, reworkCode }: BookingCardProps) {
   // Same rules as create_payment_transaction: confirmed, a technician, and a quote.
   const quoted = (booking.estimated_cost ?? 0) > 0;
   const payable = booking.status === "confirmed" && quoted && booking.technician_id !== null;
@@ -35,6 +37,7 @@ export function BookingCard({ booking, findings, highlighted, warrantyId }: Book
         <div className="flex flex-col gap-0.5">
           <p className="text-xs text-muted tabular-nums">Tiket #{formatShortId(booking.id)}</p>
           <h2 className="font-bold tracking-tight">{SERVICE_TYPE_LABELS[booking.service_type]}</h2>
+          {reworkCode && <p className="text-xs font-semibold text-success">Servis ulang garansi {reworkCode} · gratis</p>}
         </div>
         <BookingStatusBadge status={booking.status} />
       </div>
@@ -52,7 +55,7 @@ export function BookingCard({ booking, findings, highlighted, warrantyId }: Book
         )}
         <dt className="text-muted">Estimasi biaya</dt>
         <dd className="tabular-nums">
-          {booking.estimated_cost === null ? "Menunggu pemeriksaan" : `≤ ${formatRupiah(booking.estimated_cost)}`}
+          {reworkCode ? "Gratis (garansi)" : booking.estimated_cost === null ? "Menunggu pemeriksaan" : `≤ ${formatRupiah(booking.estimated_cost)}`}
         </dd>
         <dt className="text-muted">Kerusakan</dt>
         <dd>
