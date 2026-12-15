@@ -28,7 +28,12 @@ Jalankan skema lalu data contoh di project Supabase, lewat SQL Editor atau Supab
 9. `supabase/migrations/20261216000000_part_sales.sql`: fungsi `part_sales` yang memberi total terjual per part (tanpa data pembeli) untuk rekomendasi di beranda.
 10. `supabase/seed.sql`: dua tipe laptop, daftar kerusakan, dan katalog spare part.
 
-Dengan CLI yang sudah di-link: `supabase db push`, lalu jalankan `seed.sql`. Semua akun baru adalah customer. Untuk menjadikan akun admin, daftar lewat website, lalu jalankan di SQL Editor:
+Dengan CLI yang sudah di-link: `supabase db push`, lalu jalankan `seed.sql`.
+
+Data demo opsional, dijalankan sekali di SQL Editor setelah `seed.sql`. Akunnya tanpa kata sandi, jadi tidak bisa dipakai masuk, dan aman dijalankan ulang:
+
+- `supabase/seed_site_reviews.sql`: tiga ulasan website untuk beranda.
+- `supabase/seed_part_orders.sql`: riwayat pembelian spare part, yaitu 15 pesanan yang sudah sampai dari 7 pembeli dalam 70 hari terakhir, beserta ulasan part dari pembelinya. Mengisi rating di katalog, rekomendasi beranda, dan grafik pemasukan admin. Semua akun baru adalah customer. Untuk menjadikan akun admin, daftar lewat website, lalu jalankan di SQL Editor:
 
 ```sql
 update public.profiles set role = 'admin'
