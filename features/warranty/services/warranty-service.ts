@@ -1,5 +1,6 @@
 import "server-only";
 
+import { maskName } from "@/features/warranty/lib/public-warranty";
 import { isVideoPath } from "@/features/warranty/lib/work-proof-input";
 import { createClient } from "@/lib/supabase/server";
 import type { ServiceBooking, Warranty, WorkProof } from "@/types/domain";
@@ -48,13 +49,14 @@ export async function getWarranty(id: string): Promise<WarrantyWithOwner | null>
   return data;
 }
 
-/** The anonymised view anyone with the link may see: initials only. Used here for the technician's initials. */
+/** The anonymised view anyone with the link may see, reduced to initials for the card shown inside the account. */
 export async function getPublicWarrantyInitials(id: string): Promise<{ customer: string | null; technician: string | null }> {
   const supabase = await createClient();
-  const { data } = await supabase.rpc("get_public_warranty", { p_id: id });
+  const { data } = await supabase.rpc("get_public_warranty", { p_warranty_id: id });
   const payload = data && typeof data === "object" && !Array.isArray(data) ? data : {};
   const read = (key: string) => (typeof payload[key] === "string" ? (payload[key] as string) : null);
-  return { customer: read("customer_initials"), technician: read("technician_initials") };
+  // The public payload names the technician; this view only ever shows initials.
+  return { customer: maskName(read("customer_initials")), technician: maskName(read("technician_name")) };
 }
 
 /** Filtered by owner on top of RLS, because admins can read every warranty. */

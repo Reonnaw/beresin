@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { actionLinkStyles } from "@/components/ui/text-link";
 import { requireUser } from "@/features/auth/services/auth-service";
 import { PrintButton } from "@/features/warranty/components/print-button";
 import { WarrantyCard } from "@/features/warranty/components/warranty-card";
@@ -34,6 +36,9 @@ export async function WarrantyDetail({ params }: { params: Promise<{ id: string 
       />
       <div className="flex flex-wrap items-center gap-3">
         <PrintButton />
+        <Link href={`/garansi/${warranty.id}`} className={actionLinkStyles}>
+          Halaman verifikasi publik
+        </Link>
         <p className="text-sm text-muted">Pilih &quot;Simpan sebagai PDF&quot; di dialog cetak untuk menyimpan salinan digital.</p>
       </div>
     </div>

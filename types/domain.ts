@@ -9,6 +9,7 @@ export type OrderStatus = Enums<"order_status">;
 export type EscrowStatus = Enums<"escrow_status">;
 export type WarrantyStatus = Enums<"warranty_status">;
 export type BlockchainStatus = Enums<"blockchain_status">;
+export type WarrantyClaimStatus = Enums<"warranty_claim_status">;
 
 export type Profile = Tables<"profiles">;
 export type DiagnosticIssue = Tables<"diagnostic_issues">;
@@ -24,6 +25,8 @@ export type EscrowMovement = Tables<"escrow_movements">;
 export type TechnicianPayout = Tables<"technician_payouts">;
 export type WorkProof = Tables<"work_proofs">;
 export type Warranty = Tables<"warranties">;
+export type WarrantyClaim = Tables<"warranty_claims">;
+export type AppNotification = Tables<"notifications">;
 
 export type OrderWithItems = Order & {
   order_items: (OrderItem & { spare_parts: SparePart })[];
