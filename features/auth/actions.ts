@@ -141,3 +141,21 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/");
 }
+
+/** Sends the visitor to Google. The callback goes through /login, which already lands each role on its own home. */
+export async function signInWithGoogle(formData: FormData): Promise<never> {
+  const next = safeAuthNextPath(formData.get("next"));
+  const failed = `/login?error=oauth&next=${encodeURIComponent(next)}`;
+  const origin = await requestOrigin();
+  if (!origin) redirect(failed);
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(`/login?next=${encodeURIComponent(next)}`)}`,
+    },
+  });
+  if (error || !data.url) redirect(failed);
+  redirect(data.url);
+}

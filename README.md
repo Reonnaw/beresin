@@ -38,6 +38,14 @@ where id = (select id from auth.users where email = 'email-admin@contoh.com');
 
 Link konfirmasi dan reset kata sandi kembali ke `/auth/callback`. Di Supabase Dashboard > Authentication > URL Configuration, isi Site URL dengan alamat website, lalu tambahkan `http://localhost:3000/**` dan `https://domain-kamu/**` ke Redirect URLs. Email bawaan Supabase sangat dibatasi jumlahnya, jadi pasang SMTP sendiri di Authentication > Emails sebelum dipakai orang banyak.
 
+### Masuk dengan Google
+
+1. Di Google Cloud Console > APIs & Services > Credentials, buat OAuth client ID bertipe Web application. Isi Authorized redirect URI dengan `https://<project-ref>.supabase.co/auth/v1/callback` (tertera di halaman provider Google di Supabase).
+2. Di Supabase Dashboard > Authentication > Sign In / Providers > Google, aktifkan, lalu tempel Client ID dan Client Secret.
+3. Redirect URLs di atas sudah mencakup `/auth/callback`, jadi tidak perlu diubah.
+
+Akun Google baru otomatis menjadi customer: trigger `handle_new_user` mengambil nama dari profil Google dan kolom `role` bawaannya `customer`.
+
 ## Halaman
 
 | Route | Isi |
@@ -50,7 +58,7 @@ Link konfirmasi dan reset kata sandi kembali ke `/auth/callback`. Di Supabase Da
 | `/checkout` | Checkout; pesanan dibuat oleh `place_order` |
 | `/service/book` | Booking servis berisi hasil diagnosis Workbench |
 | `/service/track` | Status tiket servis |
-| `/login`, `/register` | Autentikasi email Supabase; customer diarahkan ke `/account`, admin ke `/admin` |
+| `/login`, `/register` | Autentikasi email atau Google lewat Supabase; customer diarahkan ke `/account`, admin ke `/admin` |
 | `/forgot-password`, `/reset-password` | Minta link reset lewat email, lalu buat kata sandi baru |
 | `/account` | Dashboard customer: pesanan, tiket servis, data diri, ulasan tentang website |
 | `/account/orders/[id]` | Detail dan status satu pesanan |

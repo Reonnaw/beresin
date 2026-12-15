@@ -24,6 +24,12 @@ const COPY = {
   },
 } as const;
 
+// A Map, so ?error=constructor finds nothing instead of an Object prototype member.
+const AUTH_ERRORS = new Map([
+  ["confirmation", "Link konfirmasi tidak valid atau kedaluwarsa."],
+  ["oauth", "Masuk dengan Google gagal atau dibatalkan. Coba lagi, atau pakai email."],
+]);
+
 /** Reads searchParams and the session, so it renders behind Suspense. Signed-in users never see the form. */
 async function AuthFormWithParams({ mode, searchParams }: { mode: "login" | "register"; searchParams: SearchParams }) {
   const params = await searchParams;
@@ -32,8 +38,7 @@ async function AuthFormWithParams({ mode, searchParams }: { mode: "login" | "reg
   const user = await getCurrentUser();
   if (user) redirect(next === "/" ? homePathFor(user.role) : next);
 
-  const initialError =
-    firstParam(params.error) === "confirmation" ? "Link konfirmasi tidak valid atau kedaluwarsa." : undefined;
+  const initialError = AUTH_ERRORS.get(firstParam(params.error) ?? "");
   return <AuthForm mode={mode} next={next} initialError={initialError} />;
 }
 
