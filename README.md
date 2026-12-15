@@ -25,7 +25,8 @@ Jalankan skema lalu data contoh di project Supabase, lewat SQL Editor atau Supab
 6. `supabase/migrations/20261211000002_site_reviews.sql`: ulasan tentang website, satu per akun.
 7. `supabase/migrations/20261211000004_booking_without_series.sql`: booking tanpa seri laptop, estimasi biaya dihitung database, dan batas panjang teks.
 8. `supabase/migrations/20261212000000_ai_knowledge_base.sql`: pgvector, tabel `knowledge_chunks` (basis pengetahuan asisten AI), RLS tertutup, dan fungsi pencarian `match_knowledge_chunks`.
-9. `supabase/seed.sql`: dua tipe laptop, daftar kerusakan, dan katalog spare part.
+9. `supabase/migrations/20261216000000_part_sales.sql`: fungsi `part_sales` yang memberi total terjual per part (tanpa data pembeli) untuk rekomendasi di beranda.
+10. `supabase/seed.sql`: dua tipe laptop, daftar kerusakan, dan katalog spare part.
 
 Dengan CLI yang sudah di-link: `supabase db push`, lalu jalankan `seed.sql`. Semua akun baru adalah customer. Untuk menjadikan akun admin, daftar lewat website, lalu jalankan di SQL Editor:
 
@@ -50,7 +51,7 @@ Akun Google baru otomatis menjadi customer: trigger `handle_new_user` mengambil 
 
 | Route | Isi |
 | --- | --- |
-| `/` | Beranda: panggung 3D laptop di atas pedestal dengan part yang melayang, ringkasan modul, alur kerja |
+| `/` | Beranda: panggung 3D laptop di atas pedestal dengan part yang melayang, ringkasan modul, alur kerja, part rekomendasi (rating pembeli, lalu jumlah terjual) |
 | `/workbench` | Workbench: laptop 3D yang digambar penuh lewat kode (tanpa file model), exploded view, nama tiap bagian, panduan upgrade untuk pemula, checklist gejala, estimasi biaya |
 | `/spare-parts` | Katalog spare part, filter modul, status stok, rating dan ulasan pembeli |
 | `/spare-parts/[sku]` | Detail spare part dan kerusakan yang diatasi |

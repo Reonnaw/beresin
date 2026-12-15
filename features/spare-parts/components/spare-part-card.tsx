@@ -17,9 +17,11 @@ type SparePartCardProps = {
   part: SparePartWithRatings;
   /** True for the first card, whose photo is the largest thing on the opening screen. */
   first?: boolean;
+  /** h3 where the cards sit under a section's h2, as on the homepage. */
+  headingLevel?: "h2" | "h3";
 };
 
-export function SparePartCard({ part, first = false }: SparePartCardProps) {
+export function SparePartCard({ part, first = false, headingLevel: Heading = "h2" }: SparePartCardProps) {
   const photo = PART_PHOTOS[part.sku];
   return (
     <Card className="relative flex w-full flex-col gap-3 overflow-hidden p-4 transition-colors hover:border-accent-secondary">
@@ -43,7 +45,7 @@ export function SparePartCard({ part, first = false }: SparePartCardProps) {
         <StockBadge stock={part.stock} />
       </div>
       <div className="flex flex-1 flex-col gap-1">
-        <h2 className="font-semibold leading-snug">
+        <Heading className="font-semibold leading-snug">
           {/* Stretched link: the whole card is clickable, one tab stop. */}
           <Link
             href={`/spare-parts/${encodeURIComponent(part.sku)}`}
@@ -51,7 +53,7 @@ export function SparePartCard({ part, first = false }: SparePartCardProps) {
           >
             {part.name}
           </Link>
-        </h2>
+        </Heading>
         <p className="text-xs text-muted tabular-nums">{part.sku}</p>
       </div>
       <RatingLine reviews={part.part_reviews} />

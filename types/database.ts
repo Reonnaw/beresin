@@ -1101,6 +1101,10 @@ export type Database = {
         Args: { part: string };
         Returns: boolean;
       };
+      part_sales: {
+        Args: Record<PropertyKey, never>;
+        Returns: { spare_part_id: string; sold: number }[];
+      };
       place_order: {
         Args: { items: Json; shipping_address: string };
         Returns: string;
